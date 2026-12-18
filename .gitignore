@@ -1,0 +1,5 @@
+.claude/
+
+# Never commit personal palace data (your spots and images name real places)
+*.json
+!manifest.webmanifest

@@ -1,9 +1,17 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Memory Palace: Countries</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Memory Palace">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0f5c6e">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="fonts/fonts.css">
 <style>
 /* VOICE: a calm study tool with a sense of play — a building you walk through
    IDEA: an architect's floor plan of a museum; every wing is a region, every exhibit a country
@@ -15,7 +23,7 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 .band{padding:clamp(20px,4vw,48px) max(5vw,16px);max-width:1240px;margin:0 auto}
-header{background:var(--sea);color:#fff}
+header{background:var(--sea);color:#fff;padding-top:env(safe-area-inset-top)}
 header .band{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
 h1,h2,h3{font-family:Unbounded,Inter,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
 h1{font-size:clamp(26px,5vw,40px)}h2{font-size:clamp(22px,4vw,30px)}h3{font-size:17px}
@@ -127,7 +135,11 @@ function home(){
   <div class="plan">${rooms.map(r=>{const p=r.items.reduce((a,x)=>a+lv(x.c),0)/(r.items.length*3);
     return `<button class="room" data-act="room" data-r="${r.ri}"><span class="fill" style="height:${p*100}%"></span>
     <span><span class="note">Room ${r.ri+1}</span><br><span style="font-size:17px">${esc(r.name)}</span><br><small>${r.items.length} countries${S.pl[r.ri]?' · '+esc(S.pl[r.ri]):''}</small>${statLine(r.ri)?`<br><small>${esc(statLine(r.ri))}</small>`:''}</span>${dotsFor(r.items)}</button>`}).join('')}</div>
-  <p class="note">Dots: grey = new, pink → coral = answered right 1, 2, 3 times in a row. Locations, images, walks and scores save to your Claude account, so they follow you across devices.</p>
+  <p class="note">Dots: grey = new, pink → coral = answered right 1, 2, 3 times in a row. ${REF?"Locations, images, walks and scores save to your Claude account, so they follow you across devices.":"Locations, images, walks and scores are saved on this device. Export a backup now and then; it is the only copy."}</p>
+  <h3 style="margin-top:22px">Backup</h3>
+  <p class="note" style="margin:6px 0 10px">Import combines a backup with what is here, entry by entry. The newest version of each entry wins and nothing is deleted.</p>
+  <div class="row"><button class="go" data-act="export">Export palace</button><button data-act="import">Import palace</button></div>
+  <p class="note" id="bmsg" role="status">${esc(V.msg||"")}</p>
   <details><summary>How to build the palace</summary><ol>
   <li>Give each room a real place you know well (your home, office, a store you walk weekly). Type it on the room page.</li>
   <li>Walk that place in a fixed order and choose one spot per country (front door, shoe rack, couch…).</li>
@@ -209,6 +221,8 @@ app.addEventListener('click',e=>{
     const len=rooms[V.r].items.length;if(V.i>=len){const p=S.rc[V.r]||{};put('rc',V.r,{score:V.got,of:len,best:Math.max(p.best||0,V.got),n:(p.n||0)+1,last:Date.now()})}}
   else if(a==='ans'){const k=+b.dataset.k;V.q.ans=k;V.n++;const ok=V.q.opts[k].ok;if(ok)V.ok++;setLv(V.q.x.c,ok?1:-1)}
   else if(a==='nq')newQ();
+  else if(a==='export'){exportPalace();return}
+  else if(a==='import'){document.getElementById('impFile').click();return}
   render();
   if(a!=='ans'&&a!=='reveal')window.scrollTo({top:0});
 });
@@ -216,12 +230,32 @@ app.addEventListener('input',e=>{const t=e.target,k=t.dataset.k;if(!k)return;put
 app.addEventListener('focusout',()=>setTimeout(()=>{if(pendingRender){pendingRender=false;softRender()}},0));
 document.addEventListener('keydown',e=>{if(V.v!=='walk'||e.target.tagName==='INPUT')return;
   if(e.key==='ArrowRight'){app.querySelector('[data-act=next]')?.click()}if(e.key==='ArrowLeft'&&V.i){V.i--;render()}});
+/* ---- backup: export & import (import uses the same entry-by-entry merge as cloud sync) ---- */
+const say=t=>{V.msg=t;const el=document.getElementById('bmsg');if(el)el.textContent=t};
+async function exportPalace(){
+  const day=new Date().toISOString().slice(0,10),name='memory-palace-'+day+'.json';
+  const blob=new Blob([JSON.stringify(S,null,1)],{type:'application/json'}),file=new File([blob],name,{type:'application/json'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'Memory Palace backup'});say('Backup ready: '+name);return}catch(e){if(e&&e.name==='AbortError')return}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  say('Backup saved as '+name);
+}
+const impFile=document.createElement('input');impFile.type='file';impFile.id='impFile';impFile.hidden=true;document.body.appendChild(impFile);
+impFile.addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  let raw;try{raw=JSON.parse(await f.text())}catch(err){say('That file is not a Memory Palace backup.');return}
+  if(!raw||typeof raw!=='object'||!SECS.some(k=>raw[k]&&typeof raw[k]==='object')){say('That file is not a Memory Palace backup.');return}
+  const inc=norm(raw),before=JSON.stringify(S);
+  applyMerge(inc);
+  if(JSON.stringify(S)===before){say('Nothing new in that backup. Everything in it is already here.');return}
+  S.t=Date.now();writeLocal();dirty=true;push();
+  const m=all.filter(x=>lv(x.c)>=3).length;
+  say('Backup imported. '+Object.keys(S.im).length+' images, '+Object.keys(S.lo).length+' spots, '+m+' mastered.');render()});
 document.getElementById('sub').textContent=`${rooms.length} rooms · ${all.length} countries · capital cities`;
 render();
 (async()=>{
   setSync('loading');
   const to=setTimeout(()=>{if(sync==='loading')setSync('local')},10000);
   try{
+    if(!(window.claude&&window.claude.use)){clearTimeout(to);setSync('local');return}
     const db=await claude.use('db'),user=await claude.use('user');
     if(!db||!user){clearTimeout(to);setSync('local');return}
     const id=await user.id();if(!id){clearTimeout(to);setSync('local');return}
@@ -234,5 +268,9 @@ render();
     try{if(typeof REF.onSnapshot==='function')REF.onSnapshot(snap=>{const c=readSnap(snap);if(!c)return;const b=JSON.stringify(S);applyMerge(c);if(JSON.stringify(S)!==b){writeLocal();const a=document.activeElement;if(a&&a.tagName==='INPUT')pendingRender=true;else render()}},()=>{})}catch(e){}
   }catch(e){clearTimeout(to);setSync(REF?'err':'local')}
 })();
+/* offline support: only when running as its own website (not inside a Claude artifact) */
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!(window.claude&&window.claude.use)){
+  window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
 }
 </script></body></html>
