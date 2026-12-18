@@ -1,11 +1,11 @@
-# Memory Palace: Countries
+# Memory Palace
 
-Learn all 195 countries and their capitals with a memory palace: 17 rooms, one per region.
+A memory palace with a wing for every subject: countries and capitals (18 rooms), a Bible timeline (11 rooms of a house), and wings you build yourself.
 Walk, Recall and Drill modes. Works offline and can be added to a phone's Home Screen.
 
 ## Files
 
-- `index.html` - the app, including every country and capital
+- `index.html` - the app, including the built-in countries and Bible wings
 - `sw.js` - offline support. **Bump `VERSION` in this file whenever any file changes**, or phones keep the old copy.
 - `manifest.webmanifest`, `icons/` - Home Screen name and icon (`icons/source/icon.html` is the drawing)
 - `fonts/` - Unbounded and Inter (SIL Open Font License), bundled so the app looks right offline

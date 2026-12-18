@@ -1,17 +1,25 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Memory Palace</title>
 <meta name="claude:search" content="A memory palace study app with one wing per subject: world countries and capitals, a Bible timeline, and wings you build yourself. Each wing is a floor plan of rooms; you assign real places and vivid images to each station, then walk, recall and quiz yourself. Teal and coral architect's floor-plan look. Also called a method of loci trainer or mind palace.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Memory Palace">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0f5c6e">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="fonts/fonts.css">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a1c21);--ink:light-dark(#0f262c,#e8f1f2);--sea:light-dark(#0f5c6e,#4fb7c9);--sea2:light-dark(#e3f0f2,#12323a);--hd:#0f5c6e;--coral:#ff6b4a;--line:light-dark(#c9dadd,#24474f);--mute:light-dark(#5b7378,#93abb0)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 .band{padding:clamp(20px,4vw,48px) max(5vw,16px);max-width:1240px;margin:0 auto}
-header{background:var(--hd);color:#fff;transition:background .3s}
+header{background:var(--hd);color:#fff;transition:background .3s;padding-top:env(safe-area-inset-top,0px)}
 header .band{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
 h1,h2,h3{font-family:Unbounded,Inter,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
 h1{font-size:clamp(26px,5vw,40px)}h2{font-size:clamp(22px,4vw,30px)}h3{font-size:17px}
@@ -151,6 +159,7 @@ const BUILTIN={
    intro:'Hang dates on four anchors: Abraham about 2000 BC, David about 1000 BC, the exile 586 BC, and Jesus around year 0. Dates are approximate; the Exodus has an early dating (c. 1446 BC, used here) and a later one (c. 1260 BC).'}
 };
 
+const inClaude=!!(window.claude&&window.claude.use);
 /* ---------- state ---------- */
 const SECS=['lv','lo','im','pl','wk','rc'];
 const blank=()=>({lv:{},lo:{},im:{},pl:{},wk:{},rc:{},ts:{},t:0,def:null,dt:0});
@@ -247,8 +256,9 @@ function home(){
     <span><b>${m} / ${n}</b> mastered<br><small class="note">${walks} walk${walks===1?'':'s'} · ${places} of ${w.rooms.length} rooms placed</small></span></button>`}).join('')}
     <button class="wing add" data-act="new"><span><span class="big" style="font-size:40px">+</span><br><b>Build a new wing</b><br><small>Paste any list: presidents, books of the Bible, vocabulary…</small></span></button></div>
   <details><summary>Back up or restore everything</summary>
-  <p class="note">Your progress saves to your Claude account automatically. A copy here is extra insurance.</p>
-  <div class="row"><button data-act="copyall">Copy full backup</button></div>
+  <p class="note">${inClaude?'Your progress saves to your Claude account automatically. A copy here is extra insurance.':'Your progress is saved on this device only. Export a backup now and then, especially after adding spots and images.'}</p>
+  <div class="row"><button class="go" data-act="exportall">Export backup file</button><button data-act="importfile">Import backup file</button><button data-act="copyall" class="quiet">Copy as text</button></div>
+  <input type="file" id="impFile" hidden>
   <label for="restore">Paste a backup to restore (merges, never deletes)</label><textarea id="restore" placeholder='{"countries":{...}}'></textarea>
   <div class="row" style="margin-top:10px"><button data-act="restore">Restore</button></div><div class="msg" id="msg"></div></details>`;
 }
@@ -406,11 +416,9 @@ app.addEventListener('click',e=>{
     const id=W.id;GONE[id]=Date.now();delete ST[id];writeLocal();if(DB&&UID)docRef(id).delete().catch(()=>{});return go({v:'home'})}
   if(a==='copywing')return copy(JSON.stringify({[W.id]:S()}));
   if(a==='copyall')return copy(JSON.stringify(ST));
-  if(a==='restore'){let o;try{o=JSON.parse(document.getElementById('restore').value)}catch(err){return flash('That is not a valid backup.')}
-    if(o&&o.data&&typeof o.data==='object')o=o.data;
-    if(o&&SECS.some(k=>k in o))o={countries:o};   /* an export from the old Countries app */
-    let n=0;for(const id in o){if(!o[id]||typeof o[id]!=='object')continue;ST[id]=merge(st(id),norm(o[id]));delete GONE[id];save(id);n++}
-    render();return flash(n?`Restored ${n} wing${n===1?'':'s'}.`:'Nothing to restore in that text.')}
+  if(a==='exportall')return exportAll();
+  if(a==='importfile')return document.getElementById('impFile').click();
+  if(a==='restore')return restoreText(document.getElementById('restore').value);
   if(a==='prev'){V.i--;return render()}
   if(a==='next'){const L=seq();if(V.i<L.length-1){V.i++;return render()}
     if(V.r>=0){const w=S().wk[V.r]||{n:0};put(W.id,'wk',V.r,{n:(w.n||0)+1,last:Date.now()});return go({v:'room',r:V.r})}
@@ -422,6 +430,19 @@ app.addEventListener('click',e=>{
   if(a==='ans'){const k=+b.dataset.k;V.q.ans=k;V.n++;const ok=V.q.opts[k].ok;if(ok)V.ok++;const x=V.q.x;put(W.id,'lv',x.q,Math.max(0,Math.min(3,lv(x)+(ok?1:-1))));return render()}
   if(a==='nq'){newQ();return render()}
 });
+function restoreText(txt){let o;try{o=JSON.parse(txt)}catch(err){return flash('That is not a valid backup.')}
+  if(o&&o.app==='memory-palace'&&o.wings&&typeof o.wings==='object')o=o.wings;   /* a file from Export backup */
+  if(o&&o.data&&typeof o.data==='object')o=o.data;
+  if(o&&SECS.some(k=>k in o))o={countries:o};   /* an export from the old Countries app */
+  let n=0;for(const id in o){if(!o[id]||typeof o[id]!=='object')continue;ST[id]=merge(st(id),norm(o[id]));delete GONE[id];save(id);n++}
+  render();const d=document.querySelector('details');if(d)d.open=true;
+  flash(n?'Restored '+n+' wing'+(n===1?'':'s')+'. Nothing was deleted.':'Nothing to restore in that file.')}
+async function exportAll(){
+  const name='memory-palace-'+new Date().toISOString().slice(0,10)+'.json';
+  const blob=new Blob([JSON.stringify({app:'memory-palace',v:1,exported:Date.now(),wings:ST},null,1)],{type:'application/json'}),file=new File([blob],name,{type:'application/json'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'Memory Palace backup'});return flash('Backup ready: '+name)}catch(e){if(e&&e.name==='AbortError')return}}
+  const l=document.createElement('a');l.href=URL.createObjectURL(blob);l.download=name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(l.href),4000);flash('Backup saved as '+name)}
+app.addEventListener('change',e=>{if(e.target.id!=='impFile')return;const f=e.target.files[0];e.target.value='';if(f)f.text().then(restoreText)});
 function readDraft(){if(!DRAFT)return;const g=i=>document.getElementById(i);if(!g('nw-name'))return;
   DRAFT.name=g('nw-name').value;DRAFT.qL=g('nw-q').value;DRAFT.aL=g('nw-a').value;DRAFT.ordered=g('nw-ord').checked;DRAFT.text=g('nw-rooms').value}
 app.addEventListener('input',e=>{const t=e.target,k=t.dataset.k;if(V.v==='editor'){readDraft();return}if(!k||!W)return;put(W.id,k,t.dataset.c,t.value.trim())});
@@ -439,8 +460,11 @@ const start=d=>{
   render();boot();
 };
 hot?.ready?hot.ready(start):start(hot?.data??{});
+/* Offline support: only when running as its own website (not inside a Claude artifact). */
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!inClaude){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
 
 async function boot(){
+  if(!inClaude){setSync('local');return}
   setSync('loading');
   const to=setTimeout(()=>{if(sync==='loading')setSync('local')},10000);
   try{
