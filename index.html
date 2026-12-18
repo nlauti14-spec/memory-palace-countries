@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Memory Palace: Countries</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm study tool with a sense of play — a building you walk through
+   IDEA: an architect's floor plan of a museum; every wing is a region, every exhibit a country
+   PICTURE: the floor plan itself, rooms filling with colour as they are mastered
+   COLOUR and TYPE: deep sea teal + white, coral accent; Unbounded titles, Inter body
+   LAYOUT: plan first, then the room you are standing in; one column on a phone */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a1c21);--ink:light-dark(#0f262c,#e8f1f2);--sea:light-dark(#0f5c6e,#4fb7c9);--sea2:light-dark(#e3f0f2,#12323a);--coral:#ff6b4a;--line:light-dark(#c9dadd,#24474f);--mute:light-dark(#5b7378,#93abb0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,4vw,48px) max(5vw,16px);max-width:1240px;margin:0 auto}
+header{background:var(--sea);color:#fff}
+header .band{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+h1,h2,h3{font-family:Unbounded,Inter,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(26px,5vw,40px)}h2{font-size:clamp(22px,4vw,30px)}h3{font-size:17px}
+.big{font-family:Unbounded,sans-serif;font-size:clamp(30px,7vw,48px);line-height:1}
+.meter{height:10px;background:rgba(255,255,255,.25);border-radius:6px;overflow:hidden;width:min(320px,100%)}
+.meter i{display:block;height:100%;background:var(--coral)}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:2px solid var(--sea);background:var(--bg);color:var(--ink);cursor:pointer}
+button.go{background:var(--coral);border-color:var(--coral);color:#1b0b06}
+button:focus-visible,input:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.plan{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(170px,100%),1fr));gap:0;border:4px solid var(--ink);margin-top:16px}
+.room{position:relative;text-align:left;border:0;border-radius:0;outline-offset:-4px;box-shadow:inset 0 0 0 1px var(--line);min-height:118px;padding:14px;display:flex;flex-direction:column;justify-content:space-between;background:var(--bg)}
+.room::after{content:"";position:absolute;left:18px;bottom:0;width:34px;height:4px;background:var(--bg)}
+.room .fill{position:absolute;inset:auto 0 0 0;background:var(--sea2);z-index:0}
+.room>*{position:relative;z-index:1}
+.room small{color:var(--mute);font-weight:400}
+.dots{display:flex;flex-wrap:wrap;gap:3px}.dots b{width:9px;height:9px;border-radius:50%;background:var(--line)}
+.l1{background:#f7c3b6!important}.l2{background:#ff9a82!important}.l3{background:var(--coral)!important}
+.card{border:2px solid var(--line);border-radius:16px;padding:clamp(18px,4vw,32px);margin-top:16px;max-width:720px}
+.st{display:grid;grid-template-columns:2.4em minmax(0,1fr);gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.st .n{font:700 20px Unbounded,sans-serif;color:var(--sea)}
+input{font:16px Inter,sans-serif;width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:8px;margin-top:6px}
+.opts{display:grid;gap:10px;margin-top:18px}.opts button{text-align:left;min-height:52px}
+.ok{border-color:#2c9a63!important;background:light-dark(#e2f5ea,#123826)!important}.bad{border-color:var(--coral)!important}
+.note{color:var(--mute);font-size:14px}
+.img{background:var(--sea2);border-radius:10px;padding:12px 14px;margin-top:12px}
+details{margin-top:14px;max-width:720px}summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+ol{padding-left:1.2em}
+@media(prefers-reduced-motion:no-preference){.card{animation:in .25s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
+</style></head><body>
+<header><div class="band"><div><h1 id="hd">Memory Palace: 195 countries</h1><div id="sub" style="opacity:.85;margin-top:8px">17 rooms · capital cities</div></div><div id="prog"></div></div></header>
+<main class="band" id="app"></main>
+<script>
+{
+const R=[
+["Western Europe","Iceland|Reykjavík;Ireland|Dublin;United Kingdom|London;Portugal|Lisbon;Spain|Madrid;Andorra|Andorra la Vella;France|Paris;Monaco|Monaco;Belgium|Brussels;Netherlands|Amsterdam|Government sits in The Hague;Luxembourg|Luxembourg"],
+["Central Europe","Switzerland|Bern|Officially the 'federal city';Liechtenstein|Vaduz;Germany|Berlin;Austria|Vienna;Czechia|Prague;Poland|Warsaw;Slovakia|Bratislava;Hungary|Budapest;Slovenia|Ljubljana"],
+["Nordic & Baltic","Denmark|Copenhagen;Norway|Oslo;Sweden|Stockholm;Finland|Helsinki;Estonia|Tallinn;Latvia|Riga;Lithuania|Vilnius"],
+["Mediterranean & Balkans","Italy|Rome;San Marino|San Marino;Vatican City|Vatican City|UN observer state (Holy See);Malta|Valletta;Croatia|Zagreb;Bosnia and Herzegovina|Sarajevo;Montenegro|Podgorica;Serbia|Belgrade;Albania|Tirana;North Macedonia|Skopje;Greece|Athens;Cyprus|Nicosia"],
+["Eastern Europe & Caucasus","Romania|Bucharest;Bulgaria|Sofia;Moldova|Chișinău;Ukraine|Kyiv;Belarus|Minsk;Russia|Moscow;Georgia|Tbilisi;Armenia|Yerevan;Azerbaijan|Baku;Türkiye|Ankara|Not Istanbul!"],
+["Middle East","Israel|Jerusalem|Status disputed — most embassies are in Tel Aviv;Palestine|Ramallah|Administrative seat — East Jerusalem is the proclaimed capital. UN observer state;Lebanon|Beirut;Syria|Damascus;Jordan|Amman;Iraq|Baghdad;Iran|Tehran;Kuwait|Kuwait City;Saudi Arabia|Riyadh;Bahrain|Manama;Qatar|Doha;United Arab Emirates|Abu Dhabi|Not Dubai;Oman|Muscat;Yemen|Sanaa"],
+["Central & South Asia","Kazakhstan|Astana;Uzbekistan|Tashkent;Turkmenistan|Ashgabat;Kyrgyzstan|Bishkek;Tajikistan|Dushanbe;Afghanistan|Kabul;Pakistan|Islamabad|Not Karachi;India|New Delhi;Nepal|Kathmandu;Bhutan|Thimphu;Bangladesh|Dhaka;Sri Lanka|Sri Jayawardenepura Kotte|Colombo is the commercial capital;Maldives|Malé"],
+["East Asia","Mongolia|Ulaanbaatar;China|Beijing;North Korea|Pyongyang;South Korea|Seoul;Japan|Tokyo"],
+["Southeast Asia","Myanmar|Naypyidaw|Not Yangon (since 2006);Thailand|Bangkok;Laos|Vientiane;Cambodia|Phnom Penh;Vietnam|Hanoi;Malaysia|Kuala Lumpur|Putrajaya is the administrative centre;Singapore|Singapore;Brunei|Bandar Seri Begawan;Indonesia|Jakarta|Nusantara is the planned new capital;Philippines|Manila;Timor-Leste|Dili"],
+["North Africa & Sahel","Morocco|Rabat|Not Casablanca;Algeria|Algiers;Tunisia|Tunis;Libya|Tripoli;Egypt|Cairo;Sudan|Khartoum;South Sudan|Juba;Mauritania|Nouakchott;Mali|Bamako;Niger|Niamey;Chad|N'Djamena"],
+["West Africa","Cabo Verde|Praia;Senegal|Dakar;The Gambia|Banjul;Guinea-Bissau|Bissau;Guinea|Conakry;Sierra Leone|Freetown;Liberia|Monrovia;Côte d'Ivoire|Yamoussoukro|Abidjan is the economic capital;Burkina Faso|Ouagadougou;Ghana|Accra;Togo|Lomé;Benin|Porto-Novo|Cotonou is the seat of government;Nigeria|Abuja|Not Lagos"],
+["Central Africa","Cameroon|Yaoundé|Not Douala;Central African Republic|Bangui;Equatorial Guinea|Malabo|A move to Ciudad de la Paz is under way;São Tomé and Príncipe|São Tomé;Gabon|Libreville;Republic of the Congo|Brazzaville;DR Congo|Kinshasa|Faces Brazzaville across the Congo River;Angola|Luanda"],
+["East Africa & Horn","Eritrea|Asmara;Ethiopia|Addis Ababa;Djibouti|Djibouti;Somalia|Mogadishu;Kenya|Nairobi;Uganda|Kampala;Rwanda|Kigali;Burundi|Gitega|Moved from Bujumbura in 2019;Tanzania|Dodoma|Not Dar es Salaam;Seychelles|Victoria;Comoros|Moroni"],
+["Southern Africa","Zambia|Lusaka;Malawi|Lilongwe;Mozambique|Maputo;Zimbabwe|Harare;Botswana|Gaborone;Namibia|Windhoek;South Africa|Pretoria|Executive — Cape Town is legislative, Bloemfontein judicial;Lesotho|Maseru;Eswatini|Mbabane|Lobamba is the royal and legislative capital;Madagascar|Antananarivo;Mauritius|Port Louis"],
+["North & Central America","Canada|Ottawa;United States|Washington, D.C.;Mexico|Mexico City;Guatemala|Guatemala City;Belize|Belmopan;El Salvador|San Salvador;Honduras|Tegucigalpa;Nicaragua|Managua;Costa Rica|San José;Panama|Panama City"],
+["Caribbean","Cuba|Havana;Bahamas|Nassau;Jamaica|Kingston;Haiti|Port-au-Prince;Dominican Republic|Santo Domingo;Saint Kitts and Nevis|Basseterre;Antigua and Barbuda|St. John's;Dominica|Roseau;Saint Lucia|Castries;Saint Vincent and the Grenadines|Kingstown;Barbados|Bridgetown;Grenada|St. George's;Trinidad and Tobago|Port of Spain"],
+["South America","Colombia|Bogotá;Venezuela|Caracas;Guyana|Georgetown;Suriname|Paramaribo;Ecuador|Quito;Peru|Lima;Brazil|Brasília|Not Rio or São Paulo;Bolivia|Sucre|La Paz is the seat of government;Paraguay|Asunción;Chile|Santiago;Argentina|Buenos Aires;Uruguay|Montevideo"],
+["Oceania","Australia|Canberra|Not Sydney;Papua New Guinea|Port Moresby;Solomon Islands|Honiara;Vanuatu|Port Vila;Fiji|Suva;New Zealand|Wellington;Tonga|Nukuʻalofa;Samoa|Apia;Tuvalu|Funafuti;Kiribati|South Tarawa;Nauru|Yaren|No official capital — Yaren is the de facto seat;Marshall Islands|Majuro;Micronesia|Palikir;Palau|Ngerulmud"]
+];
+const rooms=R.map(([name,s],ri)=>({name,ri,items:s.split(';').map((x,i)=>{const[c,cap,n]=x.split('|');return{c,cap,n:n||'',ri,i}})}));
+const all=rooms.flatMap(r=>r.items);
+const SECS=['lv','lo','im','pl','wk','rc'];
+const blank=()=>({lv:{},lo:{},im:{},pl:{},wk:{},rc:{},ts:{},t:0});
+const norm=o=>{const b=blank();o=o&&typeof o==='object'?o:{};for(const k of [...SECS,'ts'])if(o[k]&&typeof o[k]==='object')b[k]={...o[k]};b.t=+o.t||0;return b};
+/* merge entry by entry: newest edit of each entry wins; entries only one side has are kept */
+const merge=(a,b)=>{const m=blank();m.t=Math.max(a.t,b.t);
+  for(const s of SECS){const keys=new Set([...Object.keys(a[s]),...Object.keys(b[s])]);
+    for(const id of [...Object.keys(a.ts),...Object.keys(b.ts)])if(id.startsWith(s+'|'))keys.add(id.slice(s.length+1));
+    for(const k of keys){const id=s+'|'+k,ta=a.ts[id]||0,tb=b.ts[id]||0;
+      const w=ta>tb?a:tb>ta?b:(a[s][k]!==undefined?a:b);
+      if(Math.max(ta,tb))m.ts[id]=Math.max(ta,tb);
+      if(w[s][k]!==undefined)m[s][k]=w[s][k]}}
+  return m};
+const applyMerge=c=>{const m=merge(c,S);for(const s of SECS)S[s]=m[s];S.ts=m.ts;S.t=m.t};
+const readSnap=snap=>{const raw=snap&&typeof snap.data==='function'?snap.data():snap;return raw&&typeof raw==='object'&&raw.exists!==false?norm(raw):null};
+let S=blank();
+try{S=norm(JSON.parse(localStorage.getItem('mp195')||'{}'))}catch(e){}
+let REF=null,sync='local',dirty=false,timer=null,chain=Promise.resolve(),pendingRender=false;
+const syncLabel=()=>({local:'Saved on this device only',loading:'Connecting to cloud save…',ok:'Saved to your account',saving:'Saving…',err:'Cloud save failed — kept on this device'})[sync];
+const setSync=s=>{sync=s;const el=document.getElementById('sync');if(el)el.textContent=syncLabel()};
+const writeLocal=()=>{try{localStorage.setItem('mp195',JSON.stringify(S))}catch(e){}};
+const softRender=()=>{const a=document.activeElement;if(!a||a.tagName!=='INPUT')render()};
+const push=()=>{if(!REF||!dirty)return;dirty=false;setSync('saving');
+  chain=chain.then(async()=>{
+    const before=JSON.stringify(S);
+    const c=readSnap(await REF.get());if(c)applyMerge(c);
+    writeLocal();if(JSON.stringify(S)!==before)softRender();
+    await REF.set(JSON.parse(JSON.stringify(S)));
+  }).then(()=>{if(!dirty)setSync('ok')},()=>{dirty=true;setSync('err')})};
+const save=()=>{S.t=Date.now();writeLocal();dirty=true;clearTimeout(timer);timer=setTimeout(push,700)};
+const put=(s,k,v)=>{k=String(k);if(v===undefined||v==='')delete S[s][k];else S[s][k]=v;S.ts[s+'|'+k]=Date.now();save()};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){clearTimeout(timer);push()}});
+const hasData=o=>['lv','lo','im','pl','wk','rc'].some(k=>Object.keys(o[k]).length);
+const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const lv=c=>S.lv[c]||0;
+const setLv=(c,d)=>put('lv',c,Math.max(0,Math.min(3,lv(c)+d)));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const app=document.getElementById('app');
+let V={v:'home',r:0,i:0};
+
+function header(){
+  const m=all.filter(x=>lv(x.c)>=3).length;
+  const walks=Object.values(S.wk).reduce((a,w)=>a+(w.n||0),0);
+  document.getElementById('prog').innerHTML=`<div style="font-weight:600">${m} of ${all.length} mastered · ${walks} walk${walks===1?'':'s'}</div><div class="meter" style="margin-top:6px"><i style="width:${m/all.length*100}%"></i></div><div id="sync" style="font-size:13px;opacity:.85;margin-top:6px">${syncLabel()}</div>`;
+}
+const ago=t=>{if(!t)return'';const d=Math.floor((Date.now()-t)/864e5);return d<=0?'today':d===1?'yesterday':d+' days ago'};
+const statLine=ri=>{const w=S.wk[ri],r=S.rc[ri],p=[];if(w&&w.n)p.push(`walked ${w.n}× · ${ago(w.last)}`);if(r&&r.last)p.push(`recall ${r.score}/${r.of} (best ${r.best})`);return p.join(' · ')};
+const back=`<button data-act="home">← Floor plan</button>`;
+const dotsFor=items=>`<div class="dots">${items.map(x=>`<b class="l${lv(x.c)}" title="${esc(x.c)}"></b>`).join('')}</div>`;
+
+function home(){
+  return `<div class="row" style="justify-content:space-between"><h2>Floor plan</h2><div class="row"><button class="go" data-act="drill" data-r="-1">Drill all 195</button></div></div>
+  <div class="plan">${rooms.map(r=>{const p=r.items.reduce((a,x)=>a+lv(x.c),0)/(r.items.length*3);
+    return `<button class="room" data-act="room" data-r="${r.ri}"><span class="fill" style="height:${p*100}%"></span>
+    <span><span class="note">Room ${r.ri+1}</span><br><span style="font-size:17px">${esc(r.name)}</span><br><small>${r.items.length} countries${S.pl[r.ri]?' · '+esc(S.pl[r.ri]):''}</small>${statLine(r.ri)?`<br><small>${esc(statLine(r.ri))}</small>`:''}</span>${dotsFor(r.items)}</button>`}).join('')}</div>
+  <p class="note">Dots: grey = new, pink → coral = answered right 1, 2, 3 times in a row. Locations, images, walks and scores save to your Claude account, so they follow you across devices.</p>
+  <details><summary>How to build the palace</summary><ol>
+  <li>Give each room a real place you know well (your home, office, a store you walk weekly). Type it on the room page.</li>
+  <li>Walk that place in a fixed order and choose one spot per country (front door, shoe rack, couch…).</li>
+  <li>For each spot, invent a loud, odd scene that joins the country and its capital by sound. Write it down: you remember images you made yourself best.</li>
+  <li>Use <b>Walk</b> to rehearse, <b>Recall</b> to say the room from memory, and <b>Drill</b> to quiz. Revisit after 1, 3, 7 and 14 days.</li></ol></details>`;
+}
+
+function room(){
+  const r=rooms[V.r];
+  return `${back}<div class="row" style="justify-content:space-between;margin-top:18px"><h2>Room ${r.ri+1}: ${esc(r.name)}</h2>${dotsFor(r.items)}</div>${statLine(r.ri)?`<p class="note" style="margin:8px 0 0">${esc(statLine(r.ri))}</p>`:''}
+  <label style="display:block;margin-top:14px;font-weight:600">Real place for this room
+  <input data-k="pl" data-c="${r.ri}" value="${esc(S.pl[r.ri])}" placeholder="e.g. our kitchen, the Maverik on my commute"></label>
+  <div class="row" style="margin-top:14px"><button class="go" data-act="walk" data-r="${r.ri}">Walk</button><button data-act="recall" data-r="${r.ri}">Recall</button><button data-act="drill" data-r="${r.ri}">Drill</button></div>
+  ${r.items.map(x=>`<div class="st"><div class="n">${x.i+1}</div><div><b>${esc(x.c)}</b> — ${esc(x.cap)}${x.n?`<div class="note">${esc(x.n)}</div>`:''}
+  <div class="grid2"><input data-k="lo" data-c="${esc(x.c)}" value="${esc(S.lo[x.c])}" placeholder="Spot in the room" aria-label="Spot for ${esc(x.c)}">
+  <input data-k="im" data-c="${esc(x.c)}" value="${esc(S.im[x.c])}" placeholder="Your image" aria-label="Image for ${esc(x.c)}"></div></div></div>`).join('')}`;
+}
+
+function walk(){
+  const r=rooms[V.r],x=r.items[V.i];
+  return `${back}<h2 style="margin-top:18px">Walking ${esc(r.name)}</h2>
+  <div class="card"><div class="note">Station ${x.i+1} of ${r.items.length}${S.lo[x.c]?' · '+esc(S.lo[x.c]):''}</div>
+  <div class="big" style="margin-top:10px">${esc(x.c)}</div><div style="font-size:22px;margin-top:8px;color:var(--sea);font-weight:600">${esc(x.cap)}</div>
+  ${x.n?`<div class="note" style="margin-top:6px">${esc(x.n)}</div>`:''}
+  <div class="img">${S.im[x.c]?esc(S.im[x.c]):`<span class="note">No image yet. Picture ${esc(x.c)} meeting “${esc(x.cap)}” at ${S.lo[x.c]?esc(S.lo[x.c]):'this spot'}, then save it on the room page.</span>`}</div>
+  <div class="row" style="margin-top:18px"><button data-act="prev" ${V.i?'':'disabled'}>← Prev</button><button class="go" data-act="next">${V.i<r.items.length-1?'Next →':'Finish'}</button></div></div>`;
+}
+
+function recall(){
+  const r=rooms[V.r];
+  if(V.i>=r.items.length){return `${back}<div class="card"><h2>Room walked</h2><p>${V.got} of ${r.items.length} recalled.</p><div class="row"><button class="go" data-act="recall" data-r="${r.ri}">Again</button><button data-act="room" data-r="${r.ri}">Room page</button></div></div>`}
+  const x=r.items[V.i];
+  return `${back}<h2 style="margin-top:18px">Recall ${esc(r.name)}</h2>
+  <div class="card"><div class="note">Station ${x.i+1} of ${r.items.length}</div>
+  <div style="font-size:20px;font-weight:600;margin-top:8px">${S.lo[x.c]?esc(S.lo[x.c]):'Spot '+(x.i+1)}</div>
+  <p class="note">Say the country and capital out loud, then reveal.</p>
+  ${V.rev?`<div class="big">${esc(x.c)}</div><div style="font-size:22px;margin-top:8px;color:var(--sea);font-weight:600">${esc(x.cap)}</div>
+  <div class="row" style="margin-top:18px"><button class="go" data-act="got">Got it</button><button data-act="miss">Missed</button></div>`
+  :`<button class="go" data-act="reveal">Reveal</button>`}</div>`;
+}
+
+function newQ(){
+  const pool=V.r<0?all:rooms[V.r].items;
+  const w=pool.map(x=>(4-lv(x.c))**2+(x===V.last?-99:0));
+  let t=Math.random()*w.reduce((a,b)=>a+Math.max(0,b),0),x=pool[0];
+  for(let k=0;k<pool.length;k++){t-=Math.max(0,w[k]);if(t<=0){x=pool[k];break}}
+  const rm=rooms[x.ri].items,types=['cap','ctry'];if(x.i>0)types.push('next');
+  const ty=types[Math.random()*types.length|0];
+  const tgt=ty==='next'?x:x,prev=ty==='next'?rm[x.i-1]:null;
+  let others=shuf(rm.filter(y=>y!==tgt));if(others.length<3)others=others.concat(shuf(all.filter(y=>y.ri!==tgt.ri)));
+  const opts=shuf([tgt,...others.slice(0,3)]);
+  const lab=y=>ty==='cap'?y.cap:y.c;
+  const q=ty==='cap'?`What is the capital of <b>${esc(tgt.c)}</b>?`:ty==='ctry'?`<b>${esc(tgt.cap)}</b> is the capital of…`:`In ${esc(rooms[x.ri].name)}, who stands right after <b>${esc(prev.c)}</b>?`;
+  V.q={x:tgt,q,opts:opts.map(y=>({t:lab(y),ok:y===tgt})),ans:-1};V.last=tgt;
+}
+function drill(){
+  const Q=V.q,x=Q.x;
+  return `${back}<div class="row" style="justify-content:space-between;margin-top:18px"><h2>Drill: ${V.r<0?'whole palace':esc(rooms[V.r].name)}</h2><span class="note">${V.ok} / ${V.n} right this session</span></div>
+  <div class="card"><div class="note">Room ${x.ri+1} · station ${x.i+1}</div><div style="font-size:22px;margin-top:8px">${Q.q}</div>
+  <div class="opts">${Q.opts.map((o,k)=>`<button data-act="ans" data-k="${k}" class="${Q.ans<0?'':o.ok?'ok':k===Q.ans?'bad':''}" ${Q.ans<0?'':'disabled'}>${esc(o.t)}</button>`).join('')}</div>
+  ${Q.ans<0?'':`<div class="img"><b>${esc(x.c)} — ${esc(x.cap)}</b>${x.n?` · ${esc(x.n)}`:''}${S.im[x.c]?`<div>${esc(S.im[x.c])}</div>`:''}</div><div class="row" style="margin-top:14px"><button class="go" data-act="nq">Next question →</button></div>`}</div>`;
+}
+
+function render(){
+  header();
+  app.innerHTML=({home,room,walk,recall,drill})[V.v]();
+}
+app.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,r=+b.dataset.r;
+  if(a==='home')V={v:'home',r:0,i:0};
+  else if(a==='room')V={v:'room',r,i:0};
+  else if(a==='walk')V={v:'walk',r,i:0};
+  else if(a==='recall')V={v:'recall',r,i:0,rev:false,got:0};
+  else if(a==='drill'){V={v:'drill',r,ok:0,n:0};newQ()}
+  else if(a==='prev')V.i--;
+  else if(a==='next'){if(V.i<rooms[V.r].items.length-1)V.i++;else{const w=S.wk[V.r]||{n:0};put('wk',V.r,{n:(w.n||0)+1,last:Date.now()});V={v:'room',r:V.r,i:0}}}
+  else if(a==='reveal')V.rev=true;
+  else if(a==='got'||a==='miss'){const x=rooms[V.r].items[V.i];setLv(x.c,a==='got'?1:-1);if(a==='got')V.got++;V.i++;V.rev=false;
+    const len=rooms[V.r].items.length;if(V.i>=len){const p=S.rc[V.r]||{};put('rc',V.r,{score:V.got,of:len,best:Math.max(p.best||0,V.got),n:(p.n||0)+1,last:Date.now()})}}
+  else if(a==='ans'){const k=+b.dataset.k;V.q.ans=k;V.n++;const ok=V.q.opts[k].ok;if(ok)V.ok++;setLv(V.q.x.c,ok?1:-1)}
+  else if(a==='nq')newQ();
+  render();
+  if(a!=='ans'&&a!=='reveal')window.scrollTo({top:0});
+});
+app.addEventListener('input',e=>{const t=e.target,k=t.dataset.k;if(!k)return;put(k,t.dataset.c,t.value.trim())});
+app.addEventListener('focusout',()=>setTimeout(()=>{if(pendingRender){pendingRender=false;softRender()}},0));
+document.addEventListener('keydown',e=>{if(V.v!=='walk'||e.target.tagName==='INPUT')return;
+  if(e.key==='ArrowRight'){app.querySelector('[data-act=next]')?.click()}if(e.key==='ArrowLeft'&&V.i){V.i--;render()}});
+document.getElementById('sub').textContent=`${rooms.length} rooms · ${all.length} countries · capital cities`;
+render();
+(async()=>{
+  setSync('loading');
+  const to=setTimeout(()=>{if(sync==='loading')setSync('local')},10000);
+  try{
+    const db=await claude.use('db'),user=await claude.use('user');
+    if(!db||!user){clearTimeout(to);setSync('local');return}
+    const id=await user.id();if(!id){clearTimeout(to);setSync('local');return}
+    REF=db.doc('data/users/'+id+'/palace');
+    const cloud=readSnap(await REF.get());clearTimeout(to);
+    const cs=cloud?JSON.stringify(cloud):'';
+    if(cloud)applyMerge(cloud);writeLocal();softRender();
+    if(hasData(S)&&JSON.stringify(S)!==cs){dirty=true;push()}else setSync('ok');
+    /* live updates from your other devices/tabs */
+    try{if(typeof REF.onSnapshot==='function')REF.onSnapshot(snap=>{const c=readSnap(snap);if(!c)return;const b=JSON.stringify(S);applyMerge(c);if(JSON.stringify(S)!==b){writeLocal();const a=document.activeElement;if(a&&a.tagName==='INPUT')pendingRender=true;else render()}},()=>{})}catch(e){}
+  }catch(e){clearTimeout(to);setSync(REF?'err':'local')}
+})();
+}
+</script></body></html>
