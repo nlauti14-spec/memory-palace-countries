@@ -1,39 +1,36 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Memory Palace: Countries</title>
-<meta name="robots" content="noindex, nofollow">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Memory Palace">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#0f5c6e">
-<link rel="apple-touch-icon" href="icons/icon-180.png">
-<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="fonts/fonts.css">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Memory Palace</title>
+<meta name="claude:search" content="A memory palace study app with one wing per subject: world countries and capitals, a Bible timeline, and wings you build yourself. Each wing is a floor plan of rooms; you assign real places and vivid images to each station, then walk, recall and quiz yourself. Teal and coral architect's floor-plan look. Also called a method of loci trainer or mind palace.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
-/* VOICE: a calm study tool with a sense of play — a building you walk through
-   IDEA: an architect's floor plan of a museum; every wing is a region, every exhibit a country
-   PICTURE: the floor plan itself, rooms filling with colour as they are mastered
-   COLOUR and TYPE: deep sea teal + white, coral accent; Unbounded titles, Inter body
-   LAYOUT: plan first, then the room you are standing in; one column on a phone */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a1c21);--ink:light-dark(#0f262c,#e8f1f2);--sea:light-dark(#0f5c6e,#4fb7c9);--sea2:light-dark(#e3f0f2,#12323a);--coral:#ff6b4a;--line:light-dark(#c9dadd,#24474f);--mute:light-dark(#5b7378,#93abb0)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a1c21);--ink:light-dark(#0f262c,#e8f1f2);--sea:light-dark(#0f5c6e,#4fb7c9);--sea2:light-dark(#e3f0f2,#12323a);--hd:#0f5c6e;--coral:#ff6b4a;--line:light-dark(#c9dadd,#24474f);--mute:light-dark(#5b7378,#93abb0)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 .band{padding:clamp(20px,4vw,48px) max(5vw,16px);max-width:1240px;margin:0 auto}
-header{background:var(--sea);color:#fff;padding-top:env(safe-area-inset-top)}
+header{background:var(--hd);color:#fff;transition:background .3s}
 header .band{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
 h1,h2,h3{font-family:Unbounded,Inter,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
 h1{font-size:clamp(26px,5vw,40px)}h2{font-size:clamp(22px,4vw,30px)}h3{font-size:17px}
-.big{font-family:Unbounded,sans-serif;font-size:clamp(30px,7vw,48px);line-height:1}
+.big{font-family:Unbounded,sans-serif;font-size:clamp(28px,6.5vw,46px);line-height:1.05}
 .meter{height:10px;background:rgba(255,255,255,.25);border-radius:6px;overflow:hidden;width:min(320px,100%)}
 .meter i{display:block;height:100%;background:var(--coral)}
 button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:2px solid var(--sea);background:var(--bg);color:var(--ink);cursor:pointer}
 button.go{background:var(--coral);border-color:var(--coral);color:#1b0b06}
-button:focus-visible,input:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+button.quiet{border-color:var(--line)}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.wings{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));gap:16px;margin-top:18px}
+.wing{position:relative;text-align:left;border:4px solid var(--ink);border-radius:0;min-height:210px;padding:20px;display:flex;flex-direction:column;justify-content:space-between;gap:14px;background:var(--bg);overflow:hidden}
+.wing .roof{position:absolute;inset:0 0 auto 0;height:12px;background:var(--wc)}
+.wing .fill{position:absolute;inset:auto 0 0 0;background:var(--wc);opacity:.16}
+.wing>*{position:relative}
+.wing h3{font-size:22px;margin-top:6px}
+.wing.add{border-style:dashed;justify-content:center;align-items:center;text-align:center;color:var(--mute)}
 .plan{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(170px,100%),1fr));gap:0;border:4px solid var(--ink);margin-top:16px}
 .room{position:relative;text-align:left;border:0;border-radius:0;outline-offset:-4px;box-shadow:inset 0 0 0 1px var(--line);min-height:118px;padding:14px;display:flex;flex-direction:column;justify-content:space-between;background:var(--bg)}
 .room::after{content:"";position:absolute;left:18px;bottom:0;width:34px;height:4px;background:var(--bg)}
@@ -45,21 +42,26 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--coral);outline-
 .card{border:2px solid var(--line);border-radius:16px;padding:clamp(18px,4vw,32px);margin-top:16px;max-width:720px}
 .st{display:grid;grid-template-columns:2.4em minmax(0,1fr);gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--line)}
 .st .n{font:700 20px Unbounded,sans-serif;color:var(--sea)}
-input{font:16px Inter,sans-serif;width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+input,textarea,select{font:16px Inter,sans-serif;width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+textarea{min-height:220px;font-family:ui-monospace,Consolas,monospace;font-size:14px;line-height:1.5}
+label{display:block;font-weight:600;margin-top:14px}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:8px;margin-top:6px}
 .opts{display:grid;gap:10px;margin-top:18px}.opts button{text-align:left;min-height:52px}
 .ok{border-color:#2c9a63!important;background:light-dark(#e2f5ea,#123826)!important}.bad{border-color:var(--coral)!important}
 .note{color:var(--mute);font-size:14px}
+.ans{font-size:22px;margin-top:8px;color:var(--sea);font-weight:600}
 .img{background:var(--sea2);border-radius:10px;padding:12px 14px;margin-top:12px}
 details{margin-top:14px;max-width:720px}summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
 ol{padding-left:1.2em}
+.msg{margin-top:10px;font-weight:600}
 @media(prefers-reduced-motion:no-preference){.card{animation:in .25s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
 </style></head><body>
-<header><div class="band"><div><h1 id="hd">Memory Palace: 195 countries</h1><div id="sub" style="opacity:.85;margin-top:8px">17 rooms · capital cities</div></div><div id="prog"></div></div></header>
-<main class="band" id="app"></main>
+<header><div class="band"><div><h1 id="hd">Memory Palace</h1><div id="sub" style="opacity:.85;margin-top:8px">One building, a wing for every subject</div></div><div id="prog"></div></div></header>
+<main class="band" id="app"><p>Opening the palace…</p></main>
 <script>
 {
-const R=[
+/* ---------- built-in wings ---------- */
+const COUNTRIES=[
 ["Western Europe","Iceland|Reykjavík;Ireland|Dublin;United Kingdom|London;Portugal|Lisbon;Spain|Madrid;Andorra|Andorra la Vella;France|Paris;Monaco|Monaco;Belgium|Brussels;Netherlands|Amsterdam|Government sits in The Hague;Luxembourg|Luxembourg"],
 ["Central Europe","Switzerland|Bern|Officially the 'federal city';Liechtenstein|Vaduz;Germany|Berlin;Austria|Vienna;Czechia|Prague;Poland|Warsaw;Slovakia|Bratislava;Hungary|Budapest;Slovenia|Ljubljana"],
 ["Nordic & Baltic","Denmark|Copenhagen;Norway|Oslo;Sweden|Stockholm;Finland|Helsinki;Estonia|Tallinn;Latvia|Riga;Lithuania|Vilnius"],
@@ -78,13 +80,83 @@ const R=[
 ["Caribbean","Cuba|Havana;Bahamas|Nassau;Jamaica|Kingston;Haiti|Port-au-Prince;Dominican Republic|Santo Domingo;Saint Kitts and Nevis|Basseterre;Antigua and Barbuda|St. John's;Dominica|Roseau;Saint Lucia|Castries;Saint Vincent and the Grenadines|Kingstown;Barbados|Bridgetown;Grenada|St. George's;Trinidad and Tobago|Port of Spain"],
 ["South America","Colombia|Bogotá;Venezuela|Caracas;Guyana|Georgetown;Suriname|Paramaribo;Ecuador|Quito;Peru|Lima;Brazil|Brasília|Not Rio or São Paulo;Bolivia|Sucre|La Paz is the seat of government;Paraguay|Asunción;Chile|Santiago;Argentina|Buenos Aires;Uruguay|Montevideo"],
 ["Oceania","Australia|Canberra|Not Sydney;Papua New Guinea|Port Moresby;Solomon Islands|Honiara;Vanuatu|Port Vila;Fiji|Suva;New Zealand|Wellington;Tonga|Nukuʻalofa;Samoa|Apia;Tuvalu|Funafuti;Kiribati|South Tarawa;Nauru|Yaren|No official capital — Yaren is the de facto seat;Marshall Islands|Majuro;Micronesia|Palikir;Palau|Ngerulmud"]
+].map(([name,s])=>({name,note:'',items:s.split(';').map(x=>{const[q,a,n]=x.split('|');return{q,a,n:n||''}})}));
+
+/* Bible: [event, date, suggested spot, suggested image, note] */
+const B=(name,note,rows)=>({name,note,items:rows.map(([q,a,spot,img,n])=>({q,a,spot,img,n:n||''}))});
+const BIBLE=[
+B("Front porch: Beginnings","Genesis 1–11. Outside the house is “before history”, so these events have no dates.",[
+ ["Creation","No date","Front lawn","The lawn unrolls out of darkness, stars snapping on overhead, animals stepping out of the bushes"],
+ ["The Fall","No date","Porch steps","A snake coiled on the top step holds out a bitten apple; you trip and get pushed back out to the lawn"],
+ ["The Flood","No date","Rain gutter","The gutter overflows into a waterfall, and a small wooden ark floats down the downspout with animals two by two"],
+ ["Tower of Babel","No date","Front door","Bricks stacked to the sky in front of the door; the doorbell rings in a dozen languages at once"]]),
+B("Living room: The patriarchs","Genesis 12–50. The family room, for the founding family. Anchor: Abraham about 2000 BC.",[
+ ["Call of Abraham","c. 2000 BC","Entry rug","An old man with a camel steps onto the rug carrying a suitcase and stares up at a ceiling full of stars"],
+ ["Isaac and Jacob","c. 1900–1800 BC","Couch","Twins wrestling on the couch, one hairy; a ladder rises from the cushions with angels climbing it"],
+ ["Joseph in Egypt","c. 1700 BC","TV","Joseph in a rainbow coat on screen, a pyramid behind him, handing out bags of grain to his brothers"],
+ ["Israel enslaved in Egypt","c. 1700–1450 BC","Fireplace","People hauling mud bricks out of the fireplace while a pharaoh cracks a whip on the mantel"]]),
+B("Kitchen: Exodus to the Promised Land","Exodus–Joshua. The Exodus begins with a meal, the Passover.",[
+ ["The Exodus and Passover","c. 1446 BC","Kitchen table","A lamb roasting on the table, blood smeared on the doorframe; the floor tiles split down the middle like the Red Sea","Later dating: c. 1260 BC"],
+ ["Law given at Sinai","c. 1446 BC","Fridge","Two stone tablets stuck to the fridge door with magnets; smoke and thunder pour out when you open it"],
+ ["40 years in the wilderness","c. 1446–1406 BC","Pantry","The pantry is bare except for manna flakes falling from the top shelf, with quail pecking on the floor"],
+ ["Conquest under Joshua","c. 1406 BC","Back counter","A tower of stacked cans (Jericho's walls) collapses when someone blows a trumpet"]]),
+B("Dining room: Judges and the united kingdom","Judges–1 Kings 11. The formal room, for the royal court. Anchor: David about 1000 BC.",[
+ ["The judges","c. 1375–1050 BC","Doorway","Samson braced in the doorway pushing the frame apart, Gideon blowing a trumpet behind him"],
+ ["King Saul","c. 1050 BC","Head chair","A very tall man squeezed into the head chair, a crown slipping off as he hurls a spear at the wall"],
+ ["King David","c. 1010–970 BC","Table centerpiece","A shepherd boy knocks a giant's head into the centerpiece with a slingshot, then plays a harp on the table"],
+ ["Solomon builds the Temple","c. 966 BC","China cabinet","The cabinet becomes a gleaming gold temple, and a wise king inside offers to split a baby doll in half"]]),
+B("Hallway: The divided kingdom","1 Kings 12–2 Kings 23. The hallway splits the house in two, as the kingdom split into Israel (north) and Judah (south).",[
+ ["Kingdom splits","c. 931 BC","Hallway entrance","A crack runs down the hallway carpet; ten people walk left (Israel) and two walk right (Judah)"],
+ ["Elijah on Mount Carmel","c. 860 BC","Ceiling light","Fire crashes down from the light fixture onto a soaked altar, then a chariot of fire zooms down the hall"],
+ ["Israel falls to Assyria","722 BC","Linen closet door","Assyrian soldiers burst out of the linen closet and drag the ten northern tribes away in chains"],
+ ["Josiah finds the Book of the Law","c. 622 BC","Hall bookshelf","A boy king pulls a dusty scroll off the shelf, reads it, and tears his robe in shock"]]),
+B("Garage: Exile and return","2 Kings 25, Daniel, Ezra, Nehemiah, Esther. Where things get stored away and later brought back. Anchor: the exile, 586 BC.",[
+ ["Jerusalem falls, exile to Babylon","586 BC","Garage door","The garage door slams down on a burning temple, and Babylonian soldiers march everyone out the side door"],
+ ["Daniel in Babylon","c. 605–535 BC","Workbench","Daniel calmly sits on the workbench while lions sleep around him; handwriting appears on the pegboard"],
+ ["Cyrus lets the exiles return","538 BC","Car","A Persian king in the driver's seat waves a decree and honks, and families pile into the car to go home"],
+ ["Second Temple completed","516 BC","Tool shelf","Exiles pull tools off the shelf and rebuild a smaller temple out of plywood, some of them crying"],
+ ["Queen Esther","c. 480 BC","Storage bin","A queen climbs out of a storage bin wearing a crown, and a man is hanged on his own gallows by the rafters"],
+ ["Nehemiah rebuilds Jerusalem's walls","c. 445 BC","Side wall","Workers rebuild the garage wall with a trowel in one hand and a sword in the other"]]),
+B("Closet: The 400 silent years","Between Malachi and Matthew. Dark and quiet: no new prophet in the Protestant canon. The Maccabees appear in the Apocrypha and Jewish history.",[
+ ["Malachi, the last prophet","c. 430 BC","Closet door","A prophet steps into the closet, says one last line, and the door clicks shut into silence"],
+ ["Alexander the Great conquers","332 BC","Hanging clothes","A young general in Greek armor swings through the coats on a horse, leaving everything labeled in Greek"],
+ ["Maccabean revolt and Hanukkah","164 BC","Top shelf","A small lamp on the top shelf burns for eight nights while rebels with hammers guard it"]]),
+B("Nursery: The birth of Jesus","The Gospels. Anchor: Jesus around year 0. Calendar makers miscounted slightly, so his birth falls a few years “BC”.",[
+ ["Birth of Jesus","c. 6–4 BC","Crib","The crib is a feeding trough with straw; a star glows through the window, and shepherds and wise men crowd the doorway"],
+ ["Boy Jesus in the Temple","c. AD 8","Nursery bookshelf","A 12-year-old sits on the bookshelf teaching a circle of bearded scholars, and his frantic parents rush in"]]),
+B("Bathroom: Baptism","The Gospels.",[
+ ["Baptism of Jesus","c. AD 27–29","Bathtub","John, wearing camel hair, dunks Jesus in the tub; a dove lands on the faucet and a voice booms from the vent"]]),
+B("Bedroom: Ministry, death and resurrection","The Gospels.",[
+ ["Ministry and miracles","c. AD 27–30","Bedside rug","A paralyzed man rolls up the rug as his mat and walks off, while water in a glass on the dresser turns to wine"],
+ ["Last Supper and crucifixion","c. AD 30 or 33","Nightstand","Bread and a cup sit on the nightstand next to three iron nails and a crown of thorns"],
+ ["Resurrection","c. AD 30 or 33","Bed","The bed is empty, the sheets folded neatly, the pillowcase set off by itself, and light pours in"]]),
+B("Backyard: The early church","Acts–Revelation. Out the back door: the story moves into the wider world.",[
+ ["Pentecost","c. AD 30 or 33","Grill","Flames leap off the grill and hover over everyone's heads, and the guests start talking in other languages"],
+ ["Conversion of Paul","c. AD 34","Porch light","The porch light flashes blinding white, and a man named Saul falls off the step, scales dropping from his eyes"],
+ ["Paul's missionary journeys","c. AD 46–57","Garden path","Paul walks the stepping stones in a loop three times with a backpack, dropping letters at each stone"],
+ ["Council of Jerusalem","c. AD 49","Patio table","Apostles argue around the patio table, then sign a letter welcoming the Gentile guests"],
+ ["Paul under house arrest in Rome","c. AD 60–62","Hammock","Paul lies chained in the hammock beside a Roman guard, still dictating letters"],
+ ["Romans destroy the Temple","AD 70","Back fence","Roman soldiers knock the back fence flat and set it on fire"],
+ ["John writes Revelation","c. AD 95","Sky above the yard","The sky splits open over the yard, revealing a gold city descending, as an old man on an island takes notes"]])
 ];
-const rooms=R.map(([name,s],ri)=>({name,ri,items:s.split(';').map((x,i)=>{const[c,cap,n]=x.split('|');return{c,cap,n:n||'',ri,i}})}));
-const all=rooms.flatMap(r=>r.items);
+
+const COLORS=['#0f5c6e','#7a2e1f','#2f5d3a','#8a5a00','#3d4f8f','#8f3d63','#4b5563'];
+const BUILTIN={
+ countries:{id:'countries',name:'Countries & capitals',short:'Countries',color:'#0f5c6e',qL:'Country',aL:'Capital',ordered:false,
+   tA:'What is the capital of <b>{q}</b>?',tQ:'<b>{a}</b> is the capital of…',rooms:COUNTRIES,
+   blurb:'195 countries in 18 regional rooms'},
+ bible:{id:'bible',name:'Bible timeline',short:'Bible',color:'#7a2e1f',qL:'Event',aL:'Date',ordered:true,
+   tA:'What is the date of <b>{q}</b>?',tQ:'Which event is dated <b>{a}</b>?',rooms:BIBLE,
+   blurb:'42 events through 11 rooms of a house, Creation to Revelation',
+   intro:'Hang dates on four anchors: Abraham about 2000 BC, David about 1000 BC, the exile 586 BC, and Jesus around year 0. Dates are approximate; the Exodus has an early dating (c. 1446 BC, used here) and a later one (c. 1260 BC).'}
+};
+
+/* ---------- state ---------- */
 const SECS=['lv','lo','im','pl','wk','rc'];
-const blank=()=>({lv:{},lo:{},im:{},pl:{},wk:{},rc:{},ts:{},t:0});
-const norm=o=>{const b=blank();o=o&&typeof o==='object'?o:{};for(const k of [...SECS,'ts'])if(o[k]&&typeof o[k]==='object')b[k]={...o[k]};b.t=+o.t||0;return b};
-/* merge entry by entry: newest edit of each entry wins; entries only one side has are kept */
+const blank=()=>({lv:{},lo:{},im:{},pl:{},wk:{},rc:{},ts:{},t:0,def:null,dt:0});
+const norm=o=>{const b=blank();o=o&&typeof o==='object'?o:{};for(const k of [...SECS,'ts'])if(o[k]&&typeof o[k]==='object')b[k]={...o[k]};b.t=+o.t||0;
+  if(o.def&&typeof o.def==='object'&&Array.isArray(o.def.rooms))b.def=JSON.parse(JSON.stringify(o.def));b.dt=+o.dt||0;return b};
+/* newest edit of each entry wins; entries only one side has are kept */
 const merge=(a,b)=>{const m=blank();m.t=Math.max(a.t,b.t);
   for(const s of SECS){const keys=new Set([...Object.keys(a[s]),...Object.keys(b[s])]);
     for(const id of [...Object.keys(a.ts),...Object.keys(b.ts)])if(id.startsWith(s+'|'))keys.add(id.slice(s.length+1));
@@ -92,185 +164,305 @@ const merge=(a,b)=>{const m=blank();m.t=Math.max(a.t,b.t);
       const w=ta>tb?a:tb>ta?b:(a[s][k]!==undefined?a:b);
       if(Math.max(ta,tb))m.ts[id]=Math.max(ta,tb);
       if(w[s][k]!==undefined)m[s][k]=w[s][k]}}
+  const d=b.dt>a.dt?b:a;m.def=d.def||a.def||b.def;m.dt=Math.max(a.dt,b.dt);
   return m};
-const applyMerge=c=>{const m=merge(c,S);for(const s of SECS)S[s]=m[s];S.ts=m.ts;S.t=m.t};
-const readSnap=snap=>{const raw=snap&&typeof snap.data==='function'?snap.data():snap;return raw&&typeof raw==='object'&&raw.exists!==false?norm(raw):null};
-let S=blank();
-try{S=norm(JSON.parse(localStorage.getItem('mp195')||'{}'))}catch(e){}
-let REF=null,sync='local',dirty=false,timer=null,chain=Promise.resolve(),pendingRender=false;
+const hasData=o=>SECS.some(k=>Object.keys(o[k]).length)||!!o.def;
+
+let ST={},GONE={};               /* wing id -> state; deleted custom wings */
+try{const c=JSON.parse(localStorage.getItem('mpx')||'{}');for(const k in c.st||{})ST[k]=norm(c.st[k]);GONE=c.gone||{}}catch(e){}
+const st=w=>ST[w]||(ST[w]=blank());
+const writeLocal=()=>{try{localStorage.setItem('mpx',JSON.stringify({st:ST,gone:GONE}))}catch(e){}};
+
+/* wings: built-in plus custom (custom definition lives in its own state doc) */
+const prep=w=>{w.rooms.forEach((r,ri)=>{r.ri=ri;r.items.forEach((x,i)=>{x.ri=ri;x.i=i})});w.all=w.rooms.flatMap(r=>r.items);
+  w.all.forEach((x,k)=>x.k=k);return w};
+Object.values(BUILTIN).forEach(prep);
+const customs=()=>Object.keys(ST).filter(id=>id.startsWith('w-')&&ST[id].def&&!GONE[id]);
+const wingCache={};
+const wing=id=>{if(BUILTIN[id])return BUILTIN[id];const s=ST[id];if(!s||!s.def||GONE[id])return null;
+  const key=s.dt+'';if(wingCache[id]&&wingCache[id].key===key)return wingCache[id].w;
+  const d=s.def,w=prep({id,custom:true,name:d.name,short:d.name,color:d.color||COLORS[2],qL:d.qL||'Prompt',aL:d.aL||'Answer',ordered:!!d.ordered,
+    tA:`${esc(d.qL||'Prompt')}: <b>{q}</b>. ${esc(d.aL||'Answer')}?`,tQ:`${esc(d.aL||'Answer')}: <b>{a}</b>. ${esc(d.qL||'Prompt')}?`,
+    rooms:d.rooms.map(r=>({name:r.name,note:r.note||'',items:r.items.map(([q,a,n])=>({q,a,n:n||''}))})),
+    blurb:''});
+  w.blurb=`${w.all.length} ${w.qL.toLowerCase()}s in ${w.rooms.length} room${w.rooms.length===1?'':'s'}`;
+  wingCache[id]={key,w};return w};
+const wingIds=()=>['countries','bible',...customs()];
+
+/* ---------- cloud save (one private document per wing) ---------- */
+let DB=null,UID=null,sync='local';const dirty=new Set(),timers={},chains={};
 const syncLabel=()=>({local:'Saved on this device only',loading:'Connecting to cloud save…',ok:'Saved to your account',saving:'Saving…',err:'Cloud save failed — kept on this device'})[sync];
 const setSync=s=>{sync=s;const el=document.getElementById('sync');if(el)el.textContent=syncLabel()};
-const writeLocal=()=>{try{localStorage.setItem('mp195',JSON.stringify(S))}catch(e){}};
-const softRender=()=>{const a=document.activeElement;if(!a||a.tagName!=='INPUT')render()};
-const push=()=>{if(!REF||!dirty)return;dirty=false;setSync('saving');
-  chain=chain.then(async()=>{
-    const before=JSON.stringify(S);
-    const c=readSnap(await REF.get());if(c)applyMerge(c);
-    writeLocal();if(JSON.stringify(S)!==before)softRender();
-    await REF.set(JSON.parse(JSON.stringify(S)));
-  }).then(()=>{if(!dirty)setSync('ok')},()=>{dirty=true;setSync('err')})};
-const save=()=>{S.t=Date.now();writeLocal();dirty=true;clearTimeout(timer);timer=setTimeout(push,700)};
-const put=(s,k,v)=>{k=String(k);if(v===undefined||v==='')delete S[s][k];else S[s][k]=v;S.ts[s+'|'+k]=Date.now();save()};
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){clearTimeout(timer);push()}});
-const hasData=o=>['lv','lo','im','pl','wk','rc'].some(k=>Object.keys(o[k]).length);
+const docRef=w=>DB.doc('data/users/'+UID+'/mp-'+w);
+const readSnap=snap=>{const raw=snap&&typeof snap.data==='function'?snap.data():snap;return raw&&typeof raw==='object'&&snap.exists!==false?norm(raw):null};
+const softRender=()=>{const a=document.activeElement;if(!a||!/INPUT|TEXTAREA|SELECT/.test(a.tagName))render();else pendingRender=true};
+let pendingRender=false;
+const push=w=>{if(!DB||!dirty.has(w))return;dirty.delete(w);setSync('saving');
+  chains[w]=(chains[w]||Promise.resolve()).then(async()=>{
+    const ref=docRef(w),before=JSON.stringify(ST[w]);
+    const c=readSnap(await ref.get());if(c)ST[w]=merge(c,st(w));
+    writeLocal();if(JSON.stringify(ST[w])!==before)softRender();
+    await ref.set(JSON.parse(JSON.stringify(ST[w])));
+  }).then(()=>{if(!dirty.size)setSync('ok')},()=>{dirty.add(w);setSync('err')})};
+const save=w=>{st(w).t=Date.now();writeLocal();dirty.add(w);clearTimeout(timers[w]);timers[w]=setTimeout(()=>push(w),700)};
+const put=(w,s,k,v)=>{const S=st(w);k=String(k);if(v===undefined||v==='')delete S[s][k];else S[s][k]=v;S.ts[s+'|'+k]=Date.now();save(w)};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')for(const w of [...dirty]){clearTimeout(timers[w]);push(w)}});
+
+/* ---------- helpers ---------- */
 const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-const lv=c=>S.lv[c]||0;
-const setLv=(c,d)=>put('lv',c,Math.max(0,Math.min(3,lv(c)+d)));
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const ago=t=>{if(!t)return'';const d=Math.floor((Date.now()-t)/864e5);return d<=0?'today':d===1?'yesterday':d+' days ago'};
 const app=document.getElementById('app');
-let V={v:'home',r:0,i:0};
+let V={v:'home'},W=null;           /* current view, current wing */
+const S=()=>st(W.id);
+const lv=x=>S().lv[x.q]||0;
+const spot=x=>S().lo[x.q]||x.spot||'';
+const pic=x=>S().im[x.q]||x.img||'';
+const mastered=w=>{const s=st(w.id);return w.all.filter(x=>(s.lv[x.q]||0)>=3).length};
+const statLine=ri=>{const w=S().wk[ri],r=S().rc[ri],p=[];if(w&&w.n)p.push(`walked ${w.n}× · ${ago(w.last)}`);if(r&&r.last)p.push(`recall ${r.score}/${r.of} (best ${r.best})`);return p.join(' · ')};
+const dotsFor=items=>`<div class="dots">${items.map(x=>`<b class="l${lv(x)}" title="${esc(x.q)}"></b>`).join('')}</div>`;
+const backHome=`<button data-act="home">← All wings</button>`;
+const back=()=>`<button data-act="plan">← ${W?esc(W.short):''} floor plan</button>`;
+const tpl=(t,x)=>t.replace('{q}',esc(x.q)).replace('{a}',esc(x.a));
+const seq=()=>V.r<0?W.all:W.rooms[V.r].items;   /* walk/recall list */
 
 function header(){
-  const m=all.filter(x=>lv(x.c)>=3).length;
-  const walks=Object.values(S.wk).reduce((a,w)=>a+(w.n||0),0);
-  document.getElementById('prog').innerHTML=`<div style="font-weight:600">${m} of ${all.length} mastered · ${walks} walk${walks===1?'':'s'}</div><div class="meter" style="margin-top:6px"><i style="width:${m/all.length*100}%"></i></div><div id="sync" style="font-size:13px;opacity:.85;margin-top:6px">${syncLabel()}</div>`;
+  const hd=document.getElementById('hd'),sub=document.getElementById('sub'),pg=document.getElementById('prog');
+  let m,n,label;
+  if(W){document.documentElement.style.setProperty('--hd',W.color);hd.textContent=W.name;sub.textContent=W.blurb;
+    m=mastered(W);n=W.all.length;const walks=Object.values(S().wk).reduce((a,w)=>a+(w.n||0),0);label=`${m} of ${n} mastered · ${walks} walk${walks===1?'':'s'}`}
+  else{document.documentElement.style.setProperty('--hd','#0f5c6e');hd.textContent='Memory Palace';
+    const ws=wingIds().map(wing).filter(Boolean);m=ws.reduce((a,w)=>a+mastered(w),0);n=ws.reduce((a,w)=>a+w.all.length,0);
+    sub.textContent=`${ws.length} wings · ${n} stations`;label=`${m} of ${n} mastered across the palace`}
+  pg.innerHTML=`<div style="font-weight:600">${label}</div><div class="meter" style="margin-top:6px"><i style="width:${n?m/n*100:0}%"></i></div><div id="sync" style="font-size:13px;opacity:.85;margin-top:6px">${syncLabel()}</div>`;
 }
-const ago=t=>{if(!t)return'';const d=Math.floor((Date.now()-t)/864e5);return d<=0?'today':d===1?'yesterday':d+' days ago'};
-const statLine=ri=>{const w=S.wk[ri],r=S.rc[ri],p=[];if(w&&w.n)p.push(`walked ${w.n}× · ${ago(w.last)}`);if(r&&r.last)p.push(`recall ${r.score}/${r.of} (best ${r.best})`);return p.join(' · ')};
-const back=`<button data-act="home">← Floor plan</button>`;
-const dotsFor=items=>`<div class="dots">${items.map(x=>`<b class="l${lv(x.c)}" title="${esc(x.c)}"></b>`).join('')}</div>`;
 
+/* ---------- views ---------- */
 function home(){
-  return `<div class="row" style="justify-content:space-between"><h2>Floor plan</h2><div class="row"><button class="go" data-act="drill" data-r="-1">Drill all 195</button></div></div>
-  <div class="plan">${rooms.map(r=>{const p=r.items.reduce((a,x)=>a+lv(x.c),0)/(r.items.length*3);
+  return `<h2>Choose a wing</h2>
+  <div class="wings">${wingIds().map(wing).filter(Boolean).map(w=>{const m=mastered(w),n=w.all.length,s=st(w.id);
+    const walks=Object.values(s.wk).reduce((a,x)=>a+(x.n||0),0),places=Object.keys(s.pl).length;
+    return `<button class="wing" style="--wc:${esc(w.color)}" data-act="wing" data-w="${esc(w.id)}"><span class="roof"></span><span class="fill" style="height:${n?m/n*100:0}%"></span>
+    <span><span class="note">${w.rooms.length} rooms${w.ordered?' · in order':''}</span><h3>${esc(w.name)}</h3><span class="note">${esc(w.blurb)}</span></span>
+    <span><b>${m} / ${n}</b> mastered<br><small class="note">${walks} walk${walks===1?'':'s'} · ${places} of ${w.rooms.length} rooms placed</small></span></button>`}).join('')}
+    <button class="wing add" data-act="new"><span><span class="big" style="font-size:40px">+</span><br><b>Build a new wing</b><br><small>Paste any list: presidents, books of the Bible, vocabulary…</small></span></button></div>
+  <details><summary>Back up or restore everything</summary>
+  <p class="note">Your progress saves to your Claude account automatically. A copy here is extra insurance.</p>
+  <div class="row"><button data-act="copyall">Copy full backup</button></div>
+  <label for="restore">Paste a backup to restore (merges, never deletes)</label><textarea id="restore" placeholder='{"countries":{...}}'></textarea>
+  <div class="row" style="margin-top:10px"><button data-act="restore">Restore</button></div><div class="msg" id="msg"></div></details>`;
+}
+
+function plan(){
+  const s=S();
+  return `<div class="row" style="justify-content:space-between">${backHome}<div class="row">
+    ${W.ordered?`<button data-act="walk" data-r="-1">Walk the whole wing</button>`:''}<button class="go" data-act="drill" data-r="-1">Drill all ${W.all.length}</button></div></div>
+  ${W.intro?`<p style="max-width:70ch">${esc(W.intro)}</p>`:''}
+  <div class="plan">${W.rooms.map(r=>{const p=r.items.reduce((a,x)=>a+lv(x),0)/(r.items.length*3);
     return `<button class="room" data-act="room" data-r="${r.ri}"><span class="fill" style="height:${p*100}%"></span>
-    <span><span class="note">Room ${r.ri+1}</span><br><span style="font-size:17px">${esc(r.name)}</span><br><small>${r.items.length} countries${S.pl[r.ri]?' · '+esc(S.pl[r.ri]):''}</small>${statLine(r.ri)?`<br><small>${esc(statLine(r.ri))}</small>`:''}</span>${dotsFor(r.items)}</button>`}).join('')}</div>
-  <p class="note">Dots: grey = new, pink → coral = answered right 1, 2, 3 times in a row. ${REF?"Locations, images, walks and scores save to your Claude account, so they follow you across devices.":"Locations, images, walks and scores are saved on this device. Export a backup now and then; it is the only copy."}</p>
-  <h3 style="margin-top:22px">Backup</h3>
-  <p class="note" style="margin:6px 0 10px">Import combines a backup with what is here, entry by entry. The newest version of each entry wins and nothing is deleted.</p>
-  <div class="row"><button class="go" data-act="export">Export palace</button><button data-act="import">Import palace</button></div>
-  <p class="note" id="bmsg" role="status">${esc(V.msg||"")}</p>
+    <span><span class="note">Room ${r.ri+1}</span><br><span style="font-size:17px">${esc(r.name)}</span><br><small>${r.items.length} ${esc(W.qL.toLowerCase())}${r.items.length===1?'':'s'}${s.pl[r.ri]?' · '+esc(s.pl[r.ri]):''}</small>${statLine(r.ri)?`<br><small>${esc(statLine(r.ri))}</small>`:''}</span>${dotsFor(r.items)}</button>`}).join('')}</div>
+  <p class="note">Dots: grey = new, pink → coral = answered right 1, 2, 3 times in a row.</p>
   <details><summary>How to build the palace</summary><ol>
   <li>Give each room a real place you know well (your home, office, a store you walk weekly). Type it on the room page.</li>
-  <li>Walk that place in a fixed order and choose one spot per country (front door, shoe rack, couch…).</li>
-  <li>For each spot, invent a loud, odd scene that joins the country and its capital by sound. Write it down: you remember images you made yourself best.</li>
-  <li>Use <b>Walk</b> to rehearse, <b>Recall</b> to say the room from memory, and <b>Drill</b> to quiz. Revisit after 1, 3, 7 and 14 days.</li></ol></details>`;
+  <li>Walk that place in a fixed order and choose one spot per station.</li>
+  <li>For each spot, invent a loud, odd, moving scene that joins the ${esc(W.qL.toLowerCase())} and its ${esc(W.aL.toLowerCase())}. Write it down: images you made yourself stick best.</li>
+  <li>Use <b>Walk</b> to rehearse, <b>Recall</b> to say the room from memory, and <b>Drill</b> to quiz. Revisit after 1, 3, 7 and 14 days.</li></ol></details>
+  <details><summary>Back up this wing${W.custom?', edit or delete it':''}</summary>
+  <div class="row"><button data-act="copywing">Copy this wing's progress</button>${W.custom?`<button data-act="edit">Edit wing</button><button data-act="del" class="quiet">Delete wing</button>`:''}</div><div class="msg" id="msg"></div></details>`;
 }
 
 function room(){
-  const r=rooms[V.r];
-  return `${back}<div class="row" style="justify-content:space-between;margin-top:18px"><h2>Room ${r.ri+1}: ${esc(r.name)}</h2>${dotsFor(r.items)}</div>${statLine(r.ri)?`<p class="note" style="margin:8px 0 0">${esc(statLine(r.ri))}</p>`:''}
-  <label style="display:block;margin-top:14px;font-weight:600">Real place for this room
-  <input data-k="pl" data-c="${r.ri}" value="${esc(S.pl[r.ri])}" placeholder="e.g. our kitchen, the Maverik on my commute"></label>
+  const r=W.rooms[V.r],s=S();
+  return `${back()}<div class="row" style="justify-content:space-between;margin-top:18px"><h2>Room ${r.ri+1}: ${esc(r.name)}</h2>${dotsFor(r.items)}</div>
+  ${r.note?`<p style="margin:8px 0 0;max-width:70ch">${esc(r.note)}</p>`:''}${statLine(r.ri)?`<p class="note" style="margin:8px 0 0">${esc(statLine(r.ri))}</p>`:''}
+  <label>Real place for this room<input data-k="pl" data-c="${r.ri}" value="${esc(s.pl[r.ri])}" placeholder="e.g. our kitchen, the store on my commute"></label>
   <div class="row" style="margin-top:14px"><button class="go" data-act="walk" data-r="${r.ri}">Walk</button><button data-act="recall" data-r="${r.ri}">Recall</button><button data-act="drill" data-r="${r.ri}">Drill</button></div>
-  ${r.items.map(x=>`<div class="st"><div class="n">${x.i+1}</div><div><b>${esc(x.c)}</b> — ${esc(x.cap)}${x.n?`<div class="note">${esc(x.n)}</div>`:''}
-  <div class="grid2"><input data-k="lo" data-c="${esc(x.c)}" value="${esc(S.lo[x.c])}" placeholder="Spot in the room" aria-label="Spot for ${esc(x.c)}">
-  <input data-k="im" data-c="${esc(x.c)}" value="${esc(S.im[x.c])}" placeholder="Your image" aria-label="Image for ${esc(x.c)}"></div></div></div>`).join('')}`;
+  ${r.items.map(x=>`<div class="st"><div class="n">${x.k+1}</div><div><b>${esc(x.q)}</b> — ${esc(x.a)}${x.n?`<div class="note">${esc(x.n)}</div>`:''}
+  <div class="grid2"><input data-k="lo" data-c="${esc(x.q)}" value="${esc(s.lo[x.q])}" placeholder="${esc(x.spot||'Spot in the room')}" aria-label="Spot for ${esc(x.q)}">
+  <input data-k="im" data-c="${esc(x.q)}" value="${esc(s.im[x.q])}" placeholder="${esc(x.img?'Suggested: '+x.img:'Your image')}" aria-label="Image for ${esc(x.q)}"></div></div></div>`).join('')}
+  ${W.rooms[0].items[0].spot?`<p class="note">Grey text is the suggested spot and image. Type over it to use your own.</p>`:''}`;
 }
 
 function walk(){
-  const r=rooms[V.r],x=r.items[V.i];
-  return `${back}<h2 style="margin-top:18px">Walking ${esc(r.name)}</h2>
-  <div class="card"><div class="note">Station ${x.i+1} of ${r.items.length}${S.lo[x.c]?' · '+esc(S.lo[x.c]):''}</div>
-  <div class="big" style="margin-top:10px">${esc(x.c)}</div><div style="font-size:22px;margin-top:8px;color:var(--sea);font-weight:600">${esc(x.cap)}</div>
+  const L=seq(),x=L[V.i],r=W.rooms[x.ri];
+  return `${back()}<h2 style="margin-top:18px">Walking ${V.r<0?'the whole wing':esc(r.name)}</h2>
+  <div class="card"><div class="note">${V.r<0?`Room ${x.ri+1}: ${esc(r.name)} · `:''}Station ${V.i+1} of ${L.length}${spot(x)?' · '+esc(spot(x)):''}</div>
+  <div class="big" style="margin-top:10px">${esc(x.q)}</div><div class="ans">${esc(x.a)}</div>
   ${x.n?`<div class="note" style="margin-top:6px">${esc(x.n)}</div>`:''}
-  <div class="img">${S.im[x.c]?esc(S.im[x.c]):`<span class="note">No image yet. Picture ${esc(x.c)} meeting “${esc(x.cap)}” at ${S.lo[x.c]?esc(S.lo[x.c]):'this spot'}, then save it on the room page.</span>`}</div>
-  <div class="row" style="margin-top:18px"><button data-act="prev" ${V.i?'':'disabled'}>← Prev</button><button class="go" data-act="next">${V.i<r.items.length-1?'Next →':'Finish'}</button></div></div>`;
+  <div class="img">${pic(x)?esc(pic(x)):`<span class="note">No image yet. Picture ${esc(x.q)} meeting “${esc(x.a)}” at ${spot(x)?esc(spot(x)):'this spot'}, then save it on the room page.</span>`}</div>
+  <div class="row" style="margin-top:18px"><button data-act="prev" ${V.i?'':'disabled'}>← Prev</button><button class="go" data-act="next">${V.i<L.length-1?'Next →':'Finish'}</button></div></div>`;
 }
 
 function recall(){
-  const r=rooms[V.r];
-  if(V.i>=r.items.length){return `${back}<div class="card"><h2>Room walked</h2><p>${V.got} of ${r.items.length} recalled.</p><div class="row"><button class="go" data-act="recall" data-r="${r.ri}">Again</button><button data-act="room" data-r="${r.ri}">Room page</button></div></div>`}
-  const x=r.items[V.i];
-  return `${back}<h2 style="margin-top:18px">Recall ${esc(r.name)}</h2>
-  <div class="card"><div class="note">Station ${x.i+1} of ${r.items.length}</div>
-  <div style="font-size:20px;font-weight:600;margin-top:8px">${S.lo[x.c]?esc(S.lo[x.c]):'Spot '+(x.i+1)}</div>
-  <p class="note">Say the country and capital out loud, then reveal.</p>
-  ${V.rev?`<div class="big">${esc(x.c)}</div><div style="font-size:22px;margin-top:8px;color:var(--sea);font-weight:600">${esc(x.cap)}</div>
+  const L=seq();
+  if(V.i>=L.length)return `${back()}<div class="card"><h2>Room walked</h2><p>${V.got} of ${L.length} recalled.</p><div class="row"><button class="go" data-act="recall" data-r="${V.r}">Again</button><button data-act="room" data-r="${V.r}">Room page</button></div></div>`;
+  const x=L[V.i];
+  return `${back()}<h2 style="margin-top:18px">Recall ${esc(W.rooms[V.r].name)}</h2>
+  <div class="card"><div class="note">Station ${V.i+1} of ${L.length}</div>
+  <div style="font-size:20px;font-weight:600;margin-top:8px">${spot(x)?esc(spot(x)):'Spot '+(V.i+1)}</div>
+  <p class="note">Say the ${esc(W.qL.toLowerCase())} and ${esc(W.aL.toLowerCase())} out loud, then reveal.</p>
+  ${V.rev?`<div class="big">${esc(x.q)}</div><div class="ans">${esc(x.a)}</div>
   <div class="row" style="margin-top:18px"><button class="go" data-act="got">Got it</button><button data-act="miss">Missed</button></div>`
   :`<button class="go" data-act="reveal">Reveal</button>`}</div>`;
 }
 
 function newQ(){
-  const pool=V.r<0?all:rooms[V.r].items;
-  const w=pool.map(x=>(4-lv(x.c))**2+(x===V.last?-99:0));
-  let t=Math.random()*w.reduce((a,b)=>a+Math.max(0,b),0),x=pool[0];
-  for(let k=0;k<pool.length;k++){t-=Math.max(0,w[k]);if(t<=0){x=pool[k];break}}
-  const rm=rooms[x.ri].items,types=['cap','ctry'];if(x.i>0)types.push('next');
+  const pool=V.r<0?W.all:W.rooms[V.r].items;
+  const wt=pool.map(x=>Math.max(0,(4-lv(x))**2+(x===V.last&&pool.length>1?-99:0)));
+  let t=Math.random()*wt.reduce((a,b)=>a+b,0),x=pool[0];
+  for(let k=0;k<pool.length;k++){t-=wt[k];if(t<=0){x=pool[k];break}}
+  const sameA=W.all.filter(y=>y.a===x.a).length>1;
+  const types=['a'];if(!sameA)types.push('q');
+  const prev=W.ordered?W.all[x.k-1]:(x.i>0?W.rooms[x.ri].items[x.i-1]:null);if(prev)types.push('next');
+  if(W.rooms.length>3)types.push('room');
   const ty=types[Math.random()*types.length|0];
-  const tgt=ty==='next'?x:x,prev=ty==='next'?rm[x.i-1]:null;
-  let others=shuf(rm.filter(y=>y!==tgt));if(others.length<3)others=others.concat(shuf(all.filter(y=>y.ri!==tgt.ri)));
-  const opts=shuf([tgt,...others.slice(0,3)]);
-  const lab=y=>ty==='cap'?y.cap:y.c;
-  const q=ty==='cap'?`What is the capital of <b>${esc(tgt.c)}</b>?`:ty==='ctry'?`<b>${esc(tgt.cap)}</b> is the capital of…`:`In ${esc(rooms[x.ri].name)}, who stands right after <b>${esc(prev.c)}</b>?`;
-  V.q={x:tgt,q,opts:opts.map(y=>({t:lab(y),ok:y===tgt})),ans:-1};V.last=tgt;
+  const lab=y=>ty==='a'?y.a:ty==='room'?y.name:y.q;
+  let cands;
+  if(ty==='room')cands=shuf(W.rooms.filter(r=>r.ri!==x.ri));
+  else{const near=W.ordered?W.all.filter(y=>Math.abs(y.k-x.k)<=6):W.rooms[x.ri].items;cands=[...shuf(near),...shuf(W.all)]}
+  const seen=new Set([lab(ty==='room'?W.rooms[x.ri]:x)]),others=[];
+  for(const y of cands){if(y===x)continue;const l=lab(y);if(seen.has(l))continue;seen.add(l);others.push(l);if(others.length===3)break}
+  const right=ty==='room'?W.rooms[x.ri].name:lab(x);
+  const opts=shuf([{t:right,ok:true},...others.map(t=>({t,ok:false}))]);
+  const q=ty==='a'?tpl(W.tA,x):ty==='q'?tpl(W.tQ,x):ty==='room'?`Which room holds <b>${esc(x.q)}</b>?`
+    :W.ordered?`What comes right after <b>${esc(prev.q)}</b>?`:`In ${esc(W.rooms[x.ri].name)}, what stands right after <b>${esc(prev.q)}</b>?`;
+  V.q={x,q,opts,ans:-1};V.last=x;
 }
 function drill(){
   const Q=V.q,x=Q.x;
-  return `${back}<div class="row" style="justify-content:space-between;margin-top:18px"><h2>Drill: ${V.r<0?'whole palace':esc(rooms[V.r].name)}</h2><span class="note">${V.ok} / ${V.n} right this session</span></div>
-  <div class="card"><div class="note">Room ${x.ri+1} · station ${x.i+1}</div><div style="font-size:22px;margin-top:8px">${Q.q}</div>
+  return `${back()}<div class="row" style="justify-content:space-between;margin-top:18px"><h2>Drill: ${V.r<0?'whole wing':esc(W.rooms[V.r].name)}</h2><span class="note">${V.ok} / ${V.n} right this session</span></div>
+  <div class="card"><div class="note">Room ${x.ri+1} · station ${x.k+1}</div><div style="font-size:22px;margin-top:8px">${Q.q}</div>
   <div class="opts">${Q.opts.map((o,k)=>`<button data-act="ans" data-k="${k}" class="${Q.ans<0?'':o.ok?'ok':k===Q.ans?'bad':''}" ${Q.ans<0?'':'disabled'}>${esc(o.t)}</button>`).join('')}</div>
-  ${Q.ans<0?'':`<div class="img"><b>${esc(x.c)} — ${esc(x.cap)}</b>${x.n?` · ${esc(x.n)}`:''}${S.im[x.c]?`<div>${esc(S.im[x.c])}</div>`:''}</div><div class="row" style="margin-top:14px"><button class="go" data-act="nq">Next question →</button></div>`}</div>`;
+  ${Q.ans<0?'':`<div class="img"><b>${esc(x.q)} — ${esc(x.a)}</b> · ${esc(W.rooms[x.ri].name)}${x.n?` · ${esc(x.n)}`:''}${pic(x)?`<div>${esc(pic(x))}</div>`:''}</div><div class="row" style="margin-top:14px"><button class="go" data-act="nq">Next question →</button></div>`}</div>`;
+}
+
+/* new / edit wing */
+const SAMPLE=`## Room: First presidents
+George Washington | 1789–1797
+John Adams | 1797–1801
+Thomas Jefferson | 1801–1809
+
+## Room: Early 1800s
+James Madison | 1809–1817 | War of 1812
+James Monroe | 1817–1825`;
+let DRAFT=null;
+const defToText=d=>d.rooms.map(r=>`## ${r.name}${r.note?'\n> '+r.note:''}\n`+r.items.map(it=>it.filter((v,i)=>i<2||v).join(' | ')).join('\n')).join('\n\n');
+function parseRooms(txt){const rooms=[];let cur=null;
+  for(let line of txt.split(/\r?\n/)){line=line.trim();if(!line)continue;
+    if(line.startsWith('#')){cur={name:line.replace(/^#+\s*/,'').replace(/^room:\s*/i,'')||'Room '+(rooms.length+1),note:'',items:[]};rooms.push(cur);continue}
+    if(line.startsWith('>')&&cur){cur.note=line.slice(1).trim();continue}
+    const p=line.split('|').map(s=>s.trim());if(!p[0]||!p[1])continue;
+    if(!cur){cur={name:'Room 1',note:'',items:[]};rooms.push(cur)}
+    cur.items.push(p[2]?[p[0],p[1],p[2]]:[p[0],p[1]])}
+  return rooms.filter(r=>r.items.length)}
+function editor(){
+  const D=DRAFT;
+  return `${V.id?back():backHome}<h2 style="margin-top:18px">${V.id?'Edit wing':'Build a new wing'}</h2>
+  <div class="card" style="max-width:860px">
+  <label for="nw-name">Wing name</label><input id="nw-name" value="${esc(D.name)}" placeholder="e.g. US presidents">
+  <div class="grid2"><label>What you see<input id="nw-q" value="${esc(D.qL)}" placeholder="President"></label><label>What you recall<input id="nw-a" value="${esc(D.aL)}" placeholder="Years in office"></label></div>
+  <label style="display:flex;gap:10px;align-items:center;font-weight:400"><input type="checkbox" id="nw-ord" style="width:22px;min-height:22px" ${D.ordered?'checked':''}> Order matters (a timeline or sequence): adds whole-wing walks and “what comes next” questions</label>
+  <label for="nw-rooms">Rooms and stations</label>
+  <p class="note" style="margin:2px 0 6px">Start each room with <b>##</b> and its name. Then one station per line: <b>what you see | what you recall | optional note</b>. A line starting with <b>&gt;</b> adds a note to the room.</p>
+  <textarea id="nw-rooms" placeholder="${esc(SAMPLE)}">${esc(D.text)}</textarea>
+  <div class="row" style="margin-top:6px"><span class="note">Colour</span>${COLORS.map(c=>`<button data-act="col" data-c="${c}" aria-label="Colour ${c}" style="width:44px;padding:0;background:${c};border-color:${D.color===c?'var(--coral)':c};border-width:${D.color===c?4:2}px"></button>`).join('')}</div>
+  <div class="msg" id="msg"></div>
+  <div class="row" style="margin-top:16px"><button class="go" data-act="savewing">${V.id?'Save changes':'Build wing'}</button><button data-act="sample" class="quiet">Fill in an example</button></div>
+  ${V.id?`<p class="note">Progress is kept for any station whose “what you see” text stays the same.</p>`:''}</div>`;
 }
 
 function render(){
   header();
-  app.innerHTML=({home,room,walk,recall,drill})[V.v]();
+  if(V.v==='home')W=null;
+  const f={home,plan,room,walk,recall,drill,editor}[V.v]||home;
+  app.innerHTML=f();
+  const h=V.v==='home'?'':W?W.id:'';if(('#'+h)!==location.hash&&!(h===''&&!location.hash))history.replaceState(null,'',h?'#'+h:location.pathname+location.search);
 }
+const go=v=>{V=v;render();window.scrollTo({top:0})};
+const openWing=id=>{const w=wing(id);if(!w)return go({v:'home'});W=w;go({v:'plan'})};
+const flash=t=>{const m=document.getElementById('msg');if(m)m.textContent=t};
+const copy=async txt=>{try{await navigator.clipboard.writeText(txt);flash('Copied. Paste it somewhere safe, like a note in your vault.')}catch(e){flash('Copy was blocked here. Try from the full-page view.')}};
+
 app.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,r=+b.dataset.r;
-  if(a==='home')V={v:'home',r:0,i:0};
-  else if(a==='room')V={v:'room',r,i:0};
-  else if(a==='walk')V={v:'walk',r,i:0};
-  else if(a==='recall')V={v:'recall',r,i:0,rev:false,got:0};
-  else if(a==='drill'){V={v:'drill',r,ok:0,n:0};newQ()}
-  else if(a==='prev')V.i--;
-  else if(a==='next'){if(V.i<rooms[V.r].items.length-1)V.i++;else{const w=S.wk[V.r]||{n:0};put('wk',V.r,{n:(w.n||0)+1,last:Date.now()});V={v:'room',r:V.r,i:0}}}
-  else if(a==='reveal')V.rev=true;
-  else if(a==='got'||a==='miss'){const x=rooms[V.r].items[V.i];setLv(x.c,a==='got'?1:-1);if(a==='got')V.got++;V.i++;V.rev=false;
-    const len=rooms[V.r].items.length;if(V.i>=len){const p=S.rc[V.r]||{};put('rc',V.r,{score:V.got,of:len,best:Math.max(p.best||0,V.got),n:(p.n||0)+1,last:Date.now()})}}
-  else if(a==='ans'){const k=+b.dataset.k;V.q.ans=k;V.n++;const ok=V.q.opts[k].ok;if(ok)V.ok++;setLv(V.q.x.c,ok?1:-1)}
-  else if(a==='nq')newQ();
-  else if(a==='export'){exportPalace();return}
-  else if(a==='import'){document.getElementById('impFile').click();return}
-  render();
-  if(a!=='ans'&&a!=='reveal')window.scrollTo({top:0});
+  if(a==='home')return go({v:'home'});
+  if(a==='wing')return openWing(b.dataset.w);
+  if(a==='plan')return go({v:'plan'});
+  if(a==='room')return go({v:'room',r});
+  if(a==='walk')return go({v:'walk',r,i:0});
+  if(a==='recall')return go({v:'recall',r,i:0,rev:false,got:0});
+  if(a==='drill'){V={v:'drill',r,ok:0,n:0};newQ();return go(V)}
+  if(a==='new'){W=null;DRAFT={name:'',qL:'',aL:'',ordered:false,text:'',color:COLORS[(customs().length+2)%COLORS.length]};return go({v:'editor'})}
+  if(a==='edit'){const d=S().def;DRAFT={name:d.name,qL:d.qL,aL:d.aL,ordered:!!d.ordered,text:defToText(d),color:d.color};return go({v:'editor',id:W.id})}
+  if(a==='col'){readDraft();DRAFT.color=b.dataset.c;render();return}
+  if(a==='sample'){readDraft();DRAFT.text=SAMPLE;if(!DRAFT.name)DRAFT.name='US presidents';if(!DRAFT.qL)DRAFT.qL='President';if(!DRAFT.aL)DRAFT.aL='Years in office';DRAFT.ordered=true;render();return}
+  if(a==='savewing'){readDraft();const rooms=parseRooms(DRAFT.text);
+    if(!DRAFT.name.trim())return flash('Give the wing a name.');
+    if(!rooms.length)return flash('Add at least one station: what you see | what you recall');
+    const id=V.id||('w-'+Date.now().toString(36));
+    const s=st(id);s.def={name:DRAFT.name.trim(),qL:DRAFT.qL.trim()||'Prompt',aL:DRAFT.aL.trim()||'Answer',ordered:DRAFT.ordered,color:DRAFT.color,rooms};s.dt=Date.now();
+    delete GONE[id];save(id);DRAFT=null;return openWing(id)}
+  if(a==='del'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to delete for good';b.classList.add('go');return}
+    const id=W.id;GONE[id]=Date.now();delete ST[id];writeLocal();if(DB&&UID)docRef(id).delete().catch(()=>{});return go({v:'home'})}
+  if(a==='copywing')return copy(JSON.stringify({[W.id]:S()}));
+  if(a==='copyall')return copy(JSON.stringify(ST));
+  if(a==='restore'){let o;try{o=JSON.parse(document.getElementById('restore').value)}catch(err){return flash('That is not a valid backup.')}
+    if(o&&o.data&&typeof o.data==='object')o=o.data;
+    if(o&&SECS.some(k=>k in o))o={countries:o};   /* an export from the old Countries app */
+    let n=0;for(const id in o){if(!o[id]||typeof o[id]!=='object')continue;ST[id]=merge(st(id),norm(o[id]));delete GONE[id];save(id);n++}
+    render();return flash(n?`Restored ${n} wing${n===1?'':'s'}.`:'Nothing to restore in that text.')}
+  if(a==='prev'){V.i--;return render()}
+  if(a==='next'){const L=seq();if(V.i<L.length-1){V.i++;return render()}
+    if(V.r>=0){const w=S().wk[V.r]||{n:0};put(W.id,'wk',V.r,{n:(w.n||0)+1,last:Date.now()});return go({v:'room',r:V.r})}
+    W.rooms.forEach(rm=>{const w=S().wk[rm.ri]||{n:0};put(W.id,'wk',rm.ri,{n:(w.n||0)+1,last:Date.now()})});return go({v:'plan'})}
+  if(a==='reveal'){V.rev=true;return render()}
+  if(a==='got'||a==='miss'){const L=seq(),x=L[V.i];put(W.id,'lv',x.q,Math.max(0,Math.min(3,lv(x)+(a==='got'?1:-1))));if(a==='got')V.got++;V.i++;V.rev=false;
+    if(V.i>=L.length){const p=S().rc[V.r]||{};put(W.id,'rc',V.r,{score:V.got,of:L.length,best:Math.max(p.best||0,V.got),n:(p.n||0)+1,last:Date.now()})}
+    return render()}
+  if(a==='ans'){const k=+b.dataset.k;V.q.ans=k;V.n++;const ok=V.q.opts[k].ok;if(ok)V.ok++;const x=V.q.x;put(W.id,'lv',x.q,Math.max(0,Math.min(3,lv(x)+(ok?1:-1))));return render()}
+  if(a==='nq'){newQ();return render()}
 });
-app.addEventListener('input',e=>{const t=e.target,k=t.dataset.k;if(!k)return;put(k,t.dataset.c,t.value.trim())});
-app.addEventListener('focusout',()=>setTimeout(()=>{if(pendingRender){pendingRender=false;softRender()}},0));
-document.addEventListener('keydown',e=>{if(V.v!=='walk'||e.target.tagName==='INPUT')return;
-  if(e.key==='ArrowRight'){app.querySelector('[data-act=next]')?.click()}if(e.key==='ArrowLeft'&&V.i){V.i--;render()}});
-/* ---- backup: export & import (import uses the same entry-by-entry merge as cloud sync) ---- */
-const say=t=>{V.msg=t;const el=document.getElementById('bmsg');if(el)el.textContent=t};
-async function exportPalace(){
-  const day=new Date().toISOString().slice(0,10),name='memory-palace-'+day+'.json';
-  const blob=new Blob([JSON.stringify(S,null,1)],{type:'application/json'}),file=new File([blob],name,{type:'application/json'});
-  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'Memory Palace backup'});say('Backup ready: '+name);return}catch(e){if(e&&e.name==='AbortError')return}}
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
-  say('Backup saved as '+name);
-}
-const impFile=document.createElement('input');impFile.type='file';impFile.id='impFile';impFile.hidden=true;document.body.appendChild(impFile);
-impFile.addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
-  let raw;try{raw=JSON.parse(await f.text())}catch(err){say('That file is not a Memory Palace backup.');return}
-  if(!raw||typeof raw!=='object'||!SECS.some(k=>raw[k]&&typeof raw[k]==='object')){say('That file is not a Memory Palace backup.');return}
-  const inc=norm(raw),before=JSON.stringify(S);
-  applyMerge(inc);
-  if(JSON.stringify(S)===before){say('Nothing new in that backup. Everything in it is already here.');return}
-  S.t=Date.now();writeLocal();dirty=true;push();
-  const m=all.filter(x=>lv(x.c)>=3).length;
-  say('Backup imported. '+Object.keys(S.im).length+' images, '+Object.keys(S.lo).length+' spots, '+m+' mastered.');render()});
-document.getElementById('sub').textContent=`${rooms.length} rooms · ${all.length} countries · capital cities`;
-render();
-(async()=>{
+function readDraft(){if(!DRAFT)return;const g=i=>document.getElementById(i);if(!g('nw-name'))return;
+  DRAFT.name=g('nw-name').value;DRAFT.qL=g('nw-q').value;DRAFT.aL=g('nw-a').value;DRAFT.ordered=g('nw-ord').checked;DRAFT.text=g('nw-rooms').value}
+app.addEventListener('input',e=>{const t=e.target,k=t.dataset.k;if(V.v==='editor'){readDraft();return}if(!k||!W)return;put(W.id,k,t.dataset.c,t.value.trim())});
+app.addEventListener('focusout',()=>setTimeout(()=>{if(pendingRender){const a=document.activeElement;if(!a||!/INPUT|TEXTAREA|SELECT/.test(a.tagName)){pendingRender=false;render()}}},0));
+document.addEventListener('keydown',e=>{if(V.v!=='walk'||/INPUT|TEXTAREA/.test(e.target.tagName))return;
+  if(e.key==='ArrowRight')app.querySelector('[data-act=next]')?.click();if(e.key==='ArrowLeft'&&V.i){V.i--;render()}});
+addEventListener('hashchange',()=>{const id=location.hash.slice(1);if(!id)go({v:'home'});else if(!W||W.id!==id)openWing(id)});
+
+/* keep place and unsent wing draft across a new version */
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>{readDraft();return{V:{...V,q:undefined,last:undefined},w:W?W.id:null,draft:DRAFT}});
+const start=d=>{
+  if(d&&d.V&&d.V.v&&d.V.v!=='drill'){DRAFT=d.draft||null;if(d.w)W=wing(d.w);if(d.V.v==='editor'&&!DRAFT)d.V={v:'home'};if(d.V.v!=='home'&&d.V.v!=='editor'&&!W)d.V={v:'home'};V=d.V}
+  else{const id=location.hash.slice(1);if(id&&wing(id)){W=wing(id);V={v:'plan'}}}
+  render();boot();
+};
+hot?.ready?hot.ready(start):start(hot?.data??{});
+
+async function boot(){
   setSync('loading');
   const to=setTimeout(()=>{if(sync==='loading')setSync('local')},10000);
   try{
-    if(!(window.claude&&window.claude.use)){clearTimeout(to);setSync('local');return}
     const db=await claude.use('db'),user=await claude.use('user');
     if(!db||!user){clearTimeout(to);setSync('local');return}
     const id=await user.id();if(!id){clearTimeout(to);setSync('local');return}
-    REF=db.doc('data/users/'+id+'/palace');
-    const cloud=readSnap(await REF.get());clearTimeout(to);
-    const cs=cloud?JSON.stringify(cloud):'';
-    if(cloud)applyMerge(cloud);writeLocal();softRender();
-    if(hasData(S)&&JSON.stringify(S)!==cs){dirty=true;push()}else setSync('ok');
-    /* live updates from your other devices/tabs */
-    try{if(typeof REF.onSnapshot==='function')REF.onSnapshot(snap=>{const c=readSnap(snap);if(!c)return;const b=JSON.stringify(S);applyMerge(c);if(JSON.stringify(S)!==b){writeLocal();const a=document.activeElement;if(a&&a.tagName==='INPUT')pendingRender=true;else render()}},()=>{})}catch(e){}
-  }catch(e){clearTimeout(to);setSync(REF?'err':'local')}
-})();
-/* offline support: only when running as its own website (not inside a Claude artifact) */
-if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!(window.claude&&window.claude.use)){
-  window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+    DB=db;UID=id;
+    const qs=await db.collection('data/users/'+id).get();clearTimeout(to);
+    const seen=new Set();
+    for(const d of (qs&&qs.docs)||[]){const did=d.id||d.ref?.id||'';if(!did.startsWith('mp-'))continue;
+      const w=did.slice(3),c=readSnap(d);if(!c)continue;seen.add(w);
+      if(GONE[w]&&!BUILTIN[w])continue;
+      const before=JSON.stringify(st(w));ST[w]=merge(c,st(w));if(JSON.stringify(ST[w])!==JSON.stringify(c)){dirty.add(w)}void before}
+    for(const w in ST)if(!seen.has(w)&&hasData(ST[w]))dirty.add(w);
+    writeLocal();softRender();
+    if(dirty.size)for(const w of [...dirty])push(w);else setSync('ok');
+    /* live updates from your other devices and tabs */
+    try{db.collection('data/users/'+id).onSnapshot(q=>{let ch=false;
+      for(const d of q.docs||[]){const did=d.id||d.ref?.id||'';if(!did.startsWith('mp-'))continue;const w=did.slice(3);if(GONE[w]&&!BUILTIN[w])continue;
+        const c=readSnap(d);if(!c)continue;const b=JSON.stringify(st(w));ST[w]=merge(c,st(w));if(JSON.stringify(ST[w])!==b)ch=true}
+      if(ch){writeLocal();if(V.v!=='editor')softRender()}},()=>{})}catch(e){}
+  }catch(e){clearTimeout(to);setSync(DB?'err':'local')}
 }
 }
 </script></body></html>
