@@ -7,7 +7,7 @@ Walk, Recall and Drill modes. Works offline and can be added to a phone's Home S
 
 - `index.html` - the app, including the built-in countries and Bible wings
 - `sw.js` - offline support. **Bump `VERSION` in this file whenever any file changes**, or phones keep the old copy.
-- `manifest.webmanifest`, `icons/` - Home Screen name and icon (`icons/source/icon.html` is the drawing)
+- `manifest.webmanifest`, `icons/` - Home Screen name and icon (`icons/source/icon.svg` is the drawing)
 - `fonts/` - Unbounded and Inter (SIL Open Font License), bundled so the app looks right offline
 
 ## Your palace
