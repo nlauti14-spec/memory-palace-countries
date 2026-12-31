@@ -5,13 +5,14 @@
 // WHEN YOU CHANGE ANY FILE: bump VERSION below (v1 -> v2 ...). That is how phones
 // learn there is an update. They download it in the background and use it the
 // next time the app is opened.
-const VERSION = "v4";
+const VERSION = "v5";
 const CACHE = "memorypalace-" + VERSION;
 
 const FILES = [
   "./",
   "index.html",
   "ideas.js",
+  "map.json",
   "manifest.webmanifest",
   "fonts/fonts.css",
   "fonts/unbounded.woff2",
