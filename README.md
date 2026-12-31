@@ -17,3 +17,8 @@ Use **Floor plan -> Backup -> Export / Import**. Import merges entry by entry (n
 Never commit exported palace files to this repo: they describe real places in your life.
 
 Originally built as a Claude artifact.
+
+## Feature ideas
+
+**Suggest a feature** in the app saves ideas on the device and submits them as GitHub issues on this repo
+(filled in, then confirmed on GitHub). The code is `ideas.js`, the same file in every app.
