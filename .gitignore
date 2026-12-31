@@ -3,3 +3,5 @@
 # Never commit personal palace data (your spots and images name real places)
 *.json
 !manifest.webmanifest
+# the world map is part of the app
+!map.json
